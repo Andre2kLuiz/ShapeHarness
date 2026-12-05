@@ -1,4 +1,3 @@
-
 import argparse
 import platform
 import re
@@ -8,6 +7,15 @@ from pathlib import Path
 
 SOLO_DIR = Path(".solo")
 ARCHIVE_DIR = SOLO_DIR / "archive"
+SLICES_FILE = SOLO_DIR / "SLICES.md"
+
+# Linha de fatia: "- [ ] ..." ou "- [x] ..." / "- [X] ..."
+SLICE_RE = re.compile(r"^\s*- \[([ xX])\]")
+# Cabeçalhos de nível 1 ("# Titulo"), não "## Subtitulo"
+HEADER_RE = re.compile(r"^#\s")
+SECTION_RE = re.compile(r"^#\s+Fatias")
+# Letras, números, ponto, sublinhado e hífen; precisa começar com letra ou número
+CYCLE_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 
 TEMPLATES = {
     "PITCH.md": """# Pitch: [Nome do Projeto / Ciclo]
@@ -52,6 +60,70 @@ Se o usuário digitar um dos comandos abaixo no chat, execute imediatamente a a�
 """
 }
 
+
+def write_atomic(path: Path, content: str) -> None:
+    """Escreve em um arquivo temporário e substitui o original. Evita arquivo pela metade."""
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(content, encoding="utf-8")
+    tmp.replace(path)
+
+SOLO_NAME = ".solo"
+
+
+def find_project_root(start: Path | None = None) -> Path | None:
+    """Sobe pelos diretórios pais a partir de `start` até achar '.solo/'.
+    Para ao encontrar a raiz de um repositório Git ('.git'), para não usar um
+    '.solo/' de fora do projeto atual."""
+    current = (start or Path.cwd()).resolve()
+    for candidate in [current, *current.parents]:
+        if (candidate / SOLO_NAME).is_dir():
+            return candidate
+        if (candidate / ".git").exists():
+            return None
+    return None
+
+
+def set_project_root(root: Path) -> None:
+    """Aponta os caminhos globais para a raiz encontrada."""
+    global SOLO_DIR, ARCHIVE_DIR, SLICES_FILE
+    SOLO_DIR = root / SOLO_NAME
+    ARCHIVE_DIR = SOLO_DIR / "archive"
+    SLICES_FILE = SOLO_DIR / "SLICES.md"
+
+def _find_slice_indices(lines: list[str]) -> list[int]:
+    """Retorna os índices das linhas de fatia. Só conta checkboxes dentro da seção '# Fatias'.
+    Se o arquivo não tiver essa seção, conta todos os checkboxes."""
+    has_section = any(SECTION_RE.match(line) for line in lines)
+    in_section = not has_section
+    indices = []
+    for i, line in enumerate(lines):
+        if HEADER_RE.match(line):
+            if has_section:
+                in_section = bool(SECTION_RE.match(line))
+            continue
+        if in_section and SLICE_RE.match(line):
+            indices.append(i)
+    return indices
+
+
+def _load_slices() -> tuple[list[str], list[int]] | None:
+    """Fonte única de verdade: retorna (linhas do arquivo, índices das fatias) ou None se não existir."""
+    if not SLICES_FILE.exists():
+        return None
+    lines = SLICES_FILE.read_text(encoding="utf-8").splitlines()
+    return lines, _find_slice_indices(lines)
+
+
+def _slice_count() -> int:
+    loaded = _load_slices()
+    return len(loaded[1]) if loaded else 0
+
+
+def _is_done(line: str) -> bool:
+    match = SLICE_RE.match(line)
+    return bool(match) and match.group(1) != " "
+
+
 def copy_to_clipboard(text: str) -> bool:
     system = platform.system()
     commands = []
@@ -75,40 +147,102 @@ def copy_to_clipboard(text: str) -> bool:
             continue
     return False
 
-def setup_ide_hooks():
-    hook_content = (
-        "# ShapeHarness Integration\n"
-        "Sempre siga as regras e os slash commands (`/help`, `/shaper`, `/slicer`, `/builder`, `/review`, `/status`) "
-        "definidos em `.solo/AGENTS.md`.\n"
-    )
+
+HOOK_BEGIN = "<!-- shapeharness:begin -->"
+HOOK_END = "<!-- shapeharness:end -->"
+HOOK_BODY = (
+    "# ShapeHarness Integration\n"
+    "Sempre siga as regras e os slash commands (`/help`, `/shaper`, `/slicer`, `/builder`, `/review`, `/status`) "
+    "definidos em `.solo/AGENTS.md`.\n"
+)
+HOOK_BLOCK = f"{HOOK_BEGIN}\n{HOOK_BODY}{HOOK_END}\n"
+
+
+def _upsert_hook(path: Path) -> None:
+    """Cria o arquivo se não existir. Se existir, substitui só o bloco do ShapeHarness
+    (ou acrescenta o bloco no fim, preservando o conteúdo do usuário)."""
+    if not path.exists():
+        write_atomic(path, HOOK_BLOCK)
+        print(f"✅ '{path.name}' criado com as regras do ShapeHarness.")
+        return
+
+    content = path.read_text(encoding="utf-8")
+    has_begin = HOOK_BEGIN in content
+    has_end = HOOK_END in content
+
+    # Marcadores incompletos ou fora de ordem: não mexe no arquivo para não estragar o conteúdo do usuário.
+    if has_begin != has_end or (
+        has_begin and content.index(HOOK_END) < content.index(HOOK_BEGIN)
+    ):
+        print(f"⚠️  Marcadores do ShapeHarness em '{path.name}' estão incompletos. Arquivo não foi alterado.")
+        print(f"    Remova o trecho entre '{HOOK_BEGIN}' e '{HOOK_END}' e rode 'shape init' de novo.")
+        return
+
+    if has_begin:
+        start = content.index(HOOK_BEGIN)
+        end = content.index(HOOK_END) + len(HOOK_END)
+        if content[end:end + 1] == "\n":
+            end += 1
+        new_content = content[:start] + HOOK_BLOCK + content[end:]
+        action = "atualizadas"
+    else:
+        prefix = content if not content or content.endswith("\n") else content + "\n"
+        if prefix:
+            prefix += "\n"  # linha em branco separando o conteúdo do usuário do bloco
+        new_content = prefix + HOOK_BLOCK
+        action = "adicionadas"
+
+    if new_content != content:
+        write_atomic(path, new_content)
+        print(f"✅ Regras do ShapeHarness {action} em '{path.name}'.")
+
+
+def setup_ide_hooks(root: Path) -> None:
     for rule_file in [".cursorrules", ".windsurfrules"]:
-        path = Path(rule_file)
-        if not path.exists():
-            path.write_text(hook_content, encoding="utf-8")
+        _upsert_hook(root / rule_file)
+
+
+def find_git_root(start: Path | None = None) -> Path | None:
+    """Sobe a partir de `start` até achar a raiz de um repositório Git ('.git' como pasta ou arquivo)."""
+    current = (start or Path.cwd()).resolve()
+    for candidate in [current, *current.parents]:
+        if (candidate / ".git").exists():
+            return candidate
+    return None
+
 
 def init_project():
-    if SOLO_DIR.exists():
-        print("⚠️  A pasta '.solo' já existe neste diretório.")
+    root = find_git_root() or Path.cwd()
+    solo = root / SOLO_NAME
+    if solo.exists():
+        print(f"⚠️  A pasta '.solo' já existe em '{root}'.")
+        print("👉 Para atualizar as regras de IDE, rode 'shape hooks'.")
         return
-    SOLO_DIR.mkdir()
+    solo.mkdir()
     for filename, content in TEMPLATES.items():
-        (SOLO_DIR / filename).write_text(content, encoding="utf-8")
-    setup_ide_hooks()
-    print("✅ ShapeHarness inicializado em '.solo/' (com suporte a /help na IDE)!")
+        write_atomic(solo / filename, content)
+    setup_ide_hooks(root)
+    print(f"✅ ShapeHarness inicializado em '{solo}' (com suporte a /help na IDE)!")
     print("👉 Próximo passo: Rode 'shape prompt shaper' ou digite '/shaper' no chat da IA.")
 
-
+def update_hooks():
+    """Recria/atualiza só as regras de IDE na raiz do projeto encontrado."""
+    setup_ide_hooks(SOLO_DIR.parent)
+    print("✅ Regras de IDE sincronizadas com a raiz do projeto.")
 def get_next_slice_number() -> int:
-    slices_file = SOLO_DIR / "SLICES.md"
-    if not slices_file.exists():
+    loaded = _load_slices()
+    if loaded is None:
         return 1
-    lines = [l.strip() for l in slices_file.read_text(encoding="utf-8").splitlines() if l.strip().startswith("- [")]
-    for idx, line in enumerate(lines, start=1):
-        if line.startswith("- [ ]"):
-            return idx
-    return len(lines) if lines else 1
+    lines, indices = loaded
+    if not indices:
+        return 1
+    for n, i in enumerate(indices, start=1):
+        if not _is_done(lines[i]):
+            return n
+    return len(indices)
 
-def generate_prompt(agent: str, slice_num: int = None, no_copy: bool = False):
+
+def generate_prompt(agent: str, slice_num: int | None = None, no_copy: bool = False):
     if not SOLO_DIR.exists():
         print("❌ Pasta '.solo' não encontrada. Rode 'shape init' primeiro.")
         return
@@ -117,8 +251,14 @@ def generate_prompt(agent: str, slice_num: int = None, no_copy: bool = False):
     if agent == "next":
         agent = "builder"
         slice_num = get_next_slice_number()
-    elif slice_num is None:
+    elif agent == "builder" and slice_num is None:
         slice_num = get_next_slice_number()
+
+    if agent == "builder":
+        total = _slice_count()
+        if total and not 1 <= slice_num <= total:
+            print(f"❌ Fatia {slice_num} inválida. Use um número entre 1 e {total}.")
+            return
 
     prompts = {
         "shaper": (
@@ -161,34 +301,36 @@ def generate_prompt(agent: str, slice_num: int = None, no_copy: bool = False):
             print("💡 Dica: Instale 'xclip' (sudo apt install xclip) para cópia automática.")
     print()
 
+
 def mark_slice_done(slice_num: int):
-    slices_file = SOLO_DIR / "SLICES.md"
-    if not slices_file.exists():
+    loaded = _load_slices()
+    if loaded is None:
         print("❌ Arquivo '.solo/SLICES.md' não encontrado.")
         return
 
-    lines = slices_file.read_text(encoding="utf-8").splitlines()
-    slice_count = 0
-    updated = False
+    lines, indices = loaded
+    total = len(indices)
+    if total == 0:
+        print("❌ Nenhuma fatia encontrada no SLICES.md.")
+        return
+    if not 1 <= slice_num <= total:
+        print(f"❌ Fatia {slice_num} inválida. Use um número entre 1 e {total}.")
+        return
 
-    for i, line in enumerate(lines):
-        if line.strip().startswith("- ["):
-            slice_count += 1
-            if slice_count == slice_num:
-                lines[i] = re.sub(r"- \[[ xX]\]", "- [x]", line, count=1)
-                updated = True
-                break
+    i = indices[slice_num - 1]
+    lines[i] = re.sub(r"\[[ xX]\]", "[x]", lines[i], count=1)
+    write_atomic(SLICES_FILE, "\n".join(lines) + "\n")
+    print(f"✅ Fatia {slice_num} marcada como concluída!")
+    show_status()
 
-    if updated:
-        slices_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
-        print(f"✅ Fatia {slice_num} marcada como concluída!")
-        show_status()
-    else:
-        print(f"❌ Fatia {slice_num} não encontrada no SLICES.md.")
 
-def start_new_cycle(cycle_name: str):
+def start_new_cycle(cycle_name: str, assume_yes: bool = False):
     if not SOLO_DIR.exists():
         print("❌ Pasta '.solo' não encontrada. Rode 'shape init' primeiro.")
+        return
+
+    if not CYCLE_NAME_RE.match(cycle_name):
+        print("❌ Nome de ciclo inválido. Use letras, números, '.', '_' ou '-', começando com letra ou número.")
         return
 
     target_dir = ARCHIVE_DIR / cycle_name
@@ -196,31 +338,43 @@ def start_new_cycle(cycle_name: str):
         print(f"⚠️  O arquivo de ciclo '{cycle_name}' já existe em '.solo/archive/'.")
         return
 
-    target_dir.mkdir(parents=True, exist_ok=True)
+    if not assume_yes:
+        print(f"⚠️  PITCH.md e SLICES.md serão movidos para '.solo/archive/{cycle_name}/' "
+              "e substituídos por templates novos.")
+        try:
+            answer = input("Continuar? [s/N] ").strip().lower()
+        except (EOFError, KeyboardInterrupt):
+            print("\nOperação cancelada.")
+            return
+        if answer not in ("s", "sim", "y", "yes"):
+            print("Operação cancelada.")
+            return
+
+    target_dir.mkdir(parents=True)
     for fname in ["PITCH.md", "SLICES.md"]:
         src = SOLO_DIR / fname
         if src.exists():
             shutil.move(str(src), str(target_dir / fname))
-        (SOLO_DIR / fname).write_text(TEMPLATES[fname], encoding="utf-8")
+        write_atomic(SOLO_DIR / fname, TEMPLATES[fname])
 
     print(f"📦 Ciclo anterior arquivado em '.solo/archive/{cycle_name}/'!")
-    print(f"🚀 Novo ciclo iniciado! Rode 'shape prompt shaper' ou digite '/shaper' na IA.")
+    print("🚀 Novo ciclo iniciado! Rode 'shape prompt shaper' ou digite '/shaper' na IA.")
+
 
 def show_status():
-    slices_file = SOLO_DIR / "SLICES.md"
-    if not slices_file.exists():
+    loaded = _load_slices()
+    if loaded is None:
         print("❌ Arquivo '.solo/SLICES.md' não encontrado.")
         return
 
-    content = slices_file.read_text(encoding="utf-8")
-    done = content.count("- [x]") + content.count("- [X]")
-    todo = content.count("- [ ]")
-    total = done + todo
+    lines, indices = loaded
+    total = len(indices)
+    done = sum(1 for i in indices if _is_done(lines[i]))
 
     print(f"📊 Progresso do Ciclo Atual: {done}/{total} fatias concluídas.")
-    for line in content.splitlines():
-        if line.strip().startswith("- ["):
-            print(f"  {line.strip()}")
+    for i in indices:
+        print(f"  {lines[i].strip()}")
+
 
 def show_help_guide():
     guide = """
@@ -236,6 +390,8 @@ def show_help_guide():
    shape done 1              -> Marca a Fatia 1 como concluída [x]
    shape status              -> Mostra o progresso das fatias
    shape cycle v1            -> Arquiva o ciclo atual em .solo/archive/v1 e inicia um novo
+   shape cycle v1 --yes      -> Igual ao anterior, sem pedir confirmação
+   shape hooks               -> Atualiza as regras de IDE (.cursorrules/.windsurfrules)
 
 2. SLASH COMMANDS DIRETO NO CHAT DA IA (Após rodar 'shape init'):
    /help                     -> Mostra todos os comandos e explica o método na IA
@@ -246,6 +402,7 @@ def show_help_guide():
    /status                   -> Exibe o status do ciclo atual
 """
     print(guide)
+
 
 def main():
     parser = argparse.ArgumentParser(
@@ -271,10 +428,19 @@ def main():
 
     cycle_parser = subparsers.add_parser("cycle", help="Arquiva o ciclo atual e inicia um novo.")
     cycle_parser.add_argument("name", help="Nome do ciclo a arquivar (ex: v1, mvp).")
+    cycle_parser.add_argument("-y", "--yes", action="store_true", help="Não pedir confirmação.")
 
     subparsers.add_parser("status", help="Mostra o progresso das fatias verticais.")
 
     args = parser.parse_args()
+
+    PROJECT_COMMANDS = {"prompt", "done", "cycle", "status", "hooks"}
+    if args.command in PROJECT_COMMANDS:
+        root = find_project_root()
+        if root is None:
+            print("❌ Pasta '.solo' não encontrada neste diretório nem nos diretórios pais. Rode 'shape init' primeiro.")
+            return
+        set_project_root(root)
 
     if args.command == "init":
         init_project()
@@ -285,9 +451,12 @@ def main():
     elif args.command == "done":
         mark_slice_done(args.slice)
     elif args.command == "cycle":
-        start_new_cycle(args.name)
+        start_new_cycle(args.name, args.yes)
     elif args.command == "status":
         show_status()
+    elif args.command == "hooks":
+        update_hooks()
+
 
 if __name__ == "__main__":
     main()
