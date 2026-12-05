@@ -1,0 +1,12 @@
+# Python packaging & build
+*.egg-info/
+build/
+dist/
+
+# Virtual environment & cache
+.venv/
+__pycache__/
+*.py[cod]
+
+# Testes locais do ShapeHarness
+.solo/
