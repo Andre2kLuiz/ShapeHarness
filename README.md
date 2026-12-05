@@ -22,7 +22,7 @@ Most AI development frameworks (like BMAD) are designed for multi-person teams, 
 Install directly from GitHub via `pip` or `pipx`:
 
 ```bash
-pip install git+https://github.com
+pip install git+https://github.com/Andre2kLuiz/ShapeHarness.git
 ```
 
 *(Or clone the repository and run `pip install -e .` for local development).*

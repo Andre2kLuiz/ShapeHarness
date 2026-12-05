@@ -19,10 +19,10 @@ A maioria dos frameworks de desenvolvimento com IA (como o BMAD) foi projetada p
 
 ## 🚀 Instalação
 
-Instale diretamente do GitHub via `pip` ou `pipx`:
+Instale diretamente do GitHub via `pip`:
 
 ```bash
-pip install git+https://github.com
+pip install git+https://github.com/Andre2kLuiz/ShapeHarness.git
 ```
 
 *(Ou clone o repositório e rode `pip install -e .` para desenvolvimento local).*
