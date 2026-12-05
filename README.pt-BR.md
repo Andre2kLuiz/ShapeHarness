@@ -4,7 +4,7 @@
 
 **Um Agent Harness leve e econômico em tokens para desenvolvedores solo, baseado em Shape Up e Vertical Slicing.**
 
-A maioria dos frameworks de desenvolvimento com IA (como o BMAD) foi projetada para equipes grandes, gerando dezenas de arquivos extensos que inflam a janela de contexto da LLM e consomem tokens rapidamente. O **ShapeHarness** corta a burocracia para apenas **2 arquivos centrais** e **3 modos de agente focados**, mantendo desenvolvedores solo e assistentes de IA concentrados em colocar um MVP funcional no ar rápido.
+A maioria dos frameworks de desenvolvimento com IA (como o BMAD) foi projetada para equipes grandes, gerando dezenas de arquivos extensos que inflam a janela de contexto da LLM e consomem tokens rapidamente. O **ShapeHarness** corta a burocracia para apenas **2 arquivos centrais** e **4 modos de agente focados**, mantendo desenvolvedores solo e assistentes de IA concentrados em colocar um MVP funcional no ar rápido.
 
 ---
 
@@ -13,54 +13,88 @@ A maioria dos frameworks de desenvolvimento com IA (como o BMAD) foi projetada p
 - **Zero Excesso de Contexto:** Injeta apenas a fatia exata que você está construindo no momento — economizando tokens e evitando alucinações da IA.
 - **Mentalidade Shape Up:** Obriga você a definir um **Apetite** (orçamento fixo de tempo) e **No-Gos** (o que não será feito) antes de escrever a primeira linha de código.
 - **Vertical Slicing (Fatias Verticais):** Constrói funcionalidades completas de ponta a ponta (Banco + Lógica + Interface) uma fatia por vez, em vez de camadas técnicas desconexas.
-- **Cópia Automática & Zero Dependências:** CLI em Python puro (apenas biblioteca padrão) que já copia os prompts direto para o seu `Ctrl+V`. Funciona perfeitamente com Antigravity, Cursor, Windsurf, VS Code ou qualquer chat de IA.
+- **Slash Commands na IDE & Cópia Automática:** CLI em Python puro (apenas biblioteca padrão) que já copia os prompts direto para o seu `Ctrl+V` e integra `/help`, `/shaper`, `/slicer`, `/builder`, `/review` e `/status` direto no chat da sua IDE.
 
 ---
 
 ## 🚀 Instalação
 
-Instale diretamente do GitHub via `pip` ou `pipx`:
-
+### Recomendado (CLI Global via `pipx` — evita bloqueio PEP 668 no Linux)
 ```bash
+pipx install git+https://github.com
+```
+
+### Ou dentro de um Ambiente Virtual (`.venv`)
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
 pip install git+https://github.com
 ```
 
-*(Ou clone o repositório e rode `pip install -e .` para desenvolvimento local. No Linux, ter `xclip`, `xsel` ou `wl-copy` instalado habilita a cópia automática para a área de transferência).*
+*(Para desenvolvimento local, clone o repositório e rode `pip install -e .`. No Linux, ter `xclip`, `xsel` ou `wl-copy` instalado habilita a cópia automática para a área de transferência).*
 
 ---
 
-## 🛠️ Fluxo de Trabalho (3 Passos Simples)
+## 🛠️ Fluxo de Trabalho
 
 ### 1. Inicialize seu projeto
 Entre na pasta do seu projeto e execute:
 ```bash
 shape init
 ```
-Isso cria o diretório `.solo/` com os arquivos `PITCH.md`, `SLICES.md` e `AGENTS.md`.
+Isso cria o diretório `.solo/` (`PITCH.md`, `SLICES.md`, `AGENTS.md`) e os ganchos de regras da IDE (`.cursorrules`, `.windsurfrules`).
 
 ### 2. Modele e Fatie seu MVP
-Gere e copie automaticamente o prompt para o agente **Shaper** cortar escopo e definir seu Pitch:
+Gere e copie automaticamente o prompt para o agente **Shaper** (ou digite `/shaper` no chat da IA) para cortar escopo e definir seu Pitch:
 ```bash
 shape prompt shaper
 ```
-Com o `PITCH.md` pronto, divida o projeto em 3 a 5 fatias verticais completas:
+Com o `PITCH.md` pronto, divida o projeto em 3 a 5 fatias verticais completas (ou digite `/slicer`):
 ```bash
 shape prompt slicer
 ```
 
 ### 3. Construa uma fatia por vez (Contexto Limpo)
-Abra um chat novo na sua IDE com IA, gere o prompt focado para a fatia atual (ele já vai direto para a área de transferência) e cole com `Ctrl+V`:
+Abra um chat novo na sua IDE com IA e puxe automaticamente o prompt da **próxima fatia pendente** (já copiado para o seu `Ctrl+V`):
 ```bash
-shape prompt builder --slice 1
+shape prompt next
 ```
-Teste a fatia funcionando, marque `[x]` no arquivo `.solo/SLICES.md`, faça o commit do código e acompanhe seu progresso a qualquer momento com:
+*(Ou escolha uma fatia específica com `shape prompt builder --slice 1` ou `/builder 1` no chat).*
+
+Após testar a fatia funcionando, marque como concluída e acompanhe o progresso:
 ```bash
+shape done 1
 shape status
 ```
 
-### Opções Extras do CLI
-- `shape prompt <agente> --no-copy`: Exibe o prompt apenas no terminal, sem copiar para a área de transferência.
-- `shape --version`: Mostra a versão instalada (`ShapeHarness 0.2.0`).
+### 4. Revise e Inicie o Próximo Ciclo (V2, V3...)
+Antes de publicar, rode uma revisão focada em bugs e escopo:
+```bash
+shape prompt review
+```
+Pronto para a V2? Arquive o ciclo atual e comece um novo:
+```bash
+shape cycle v1
+```
+
+---
+
+## 📋 Referência de Comandos
+
+| Terminal CLI | Slash Command no Chat | Descrição |
+| :--- | :--- | :--- |
+| `shape init` | — | Inicializa templates em `.solo/` e ganchos da IDE |
+| `shape help` | `/help` | Exibe o guia completo do fluxo e comandos |
+| `shape prompt shaper` | `/shaper` | Corta escopo e preenche o `PITCH.md` |
+| `shape prompt slicer` | `/slicer` | Divide o `PITCH.md` em fatias verticais |
+| `shape prompt next` | `/builder [N]` | Constrói a próxima fatia pendente (ou a fatia N) |
+| `shape prompt review` | `/review` | Revisa o código em busca de bugs e desvios |
+| `shape done <N>` | — | Marca a fatia `<N>` como concluída `[x]` |
+| `shape status` | `/status` | Exibe o progresso do ciclo atual |
+| `shape cycle <nome>` | — | Arquiva o ciclo atual e reseta para V2+ |
+| `shape --version` | — | Mostra a versão instalada (`ShapeHarness 0.3.0`) |
+
+*(Adicione `--no-copy` em qualquer comando `shape prompt` para apenas exibir no terminal sem copiar).*
 
 ---
 
