@@ -13,7 +13,7 @@ Most AI development frameworks (like BMAD) are designed for multi-person teams, 
 - **Zero Context Bloat:** Injects only the exact slice you are building right now—saving tokens and preventing AI hallucinations.
 - **Shape Up Mindset:** Forces you to define an **Appetite** (fixed time budget) and strict **No-Gos** before writing a single line of code.
 - **Vertical Slicing:** Builds end-to-end working features (Database + Logic + UI) one slice at a time instead of disconnected layers.
-- **Zero Dependencies:** Pure Python CLI (`stdlib` only). Works seamlessly with Antigravity, Cursor, Windsurf, VS Code, or any LLM chat.
+- **Auto-Clipboard & Zero Dependencies:** Pure Python CLI (`stdlib` only) that automatically copies prompts to your clipboard. Works seamlessly with Antigravity, Cursor, Windsurf, VS Code, or any LLM chat.
 
 ---
 
@@ -22,10 +22,10 @@ Most AI development frameworks (like BMAD) are designed for multi-person teams, 
 Install directly from GitHub via `pip` or `pipx`:
 
 ```bash
-pip install git+https://github.com/Andre2kLuiz/ShapeHarness.git
+pip install git+https://github.com
 ```
 
-*(Or clone the repository and run `pip install -e .` for local development).*
+*(Or clone the repository and run `pip install -e .` for local development. On Linux, `xclip`, `xsel`, or `wl-copy` enables automatic clipboard copy).*
 
 ---
 
@@ -39,7 +39,7 @@ shape init
 This creates a `.solo/` directory with `PITCH.md`, `SLICES.md`, and `AGENTS.md`.
 
 ### 2. Shape & Slice your MVP
-Generate the prompt for the **Shaper** agent to cut scope and define your Pitch:
+Generate and auto-copy the prompt for the **Shaper** agent to cut scope and define your Pitch:
 ```bash
 shape prompt shaper
 ```
@@ -49,7 +49,7 @@ shape prompt slicer
 ```
 
 ### 3. Build one slice at a time (Clean Context)
-Open a fresh chat in your AI IDE and generate the focused prompt for the current slice:
+Open a fresh chat in your AI IDE, generate the focused prompt for the current slice (already copied to your `Ctrl+V`), and paste it:
 ```bash
 shape prompt builder --slice 1
 ```
@@ -57,6 +57,10 @@ Test the working slice, mark `[x]` in `.solo/SLICES.md`, commit your code, and c
 ```bash
 shape status
 ```
+
+### Extra CLI Options
+- `shape prompt <agent> --no-copy`: Prints the prompt to the terminal without copying it to the clipboard.
+- `shape --version`: Displays the installed version (`ShapeHarness 0.2.0`).
 
 ---
 

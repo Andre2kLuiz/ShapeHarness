@@ -1,4 +1,7 @@
 import argparse
+import platform
+import shutil
+import subprocess
 from pathlib import Path
 
 SOLO_DIR = Path(".solo")
@@ -43,6 +46,34 @@ TEMPLATES = {
 """
 }
 
+
+def copy_to_clipboard(text: str) -> bool:
+    """Copia texto para a área de transferência usando utilitários nativos do SO."""
+    system = platform.system()
+    commands = []
+
+    if system == "Linux":
+        if shutil.which("xclip"):
+            commands.append(["xclip", "-selection", "clipboard"])
+        elif shutil.which("xsel"):
+            commands.append(["xsel", "--clipboard", "--input"])
+        elif shutil.which("wl-copy"):
+            commands.append(["wl-copy"])
+    elif system == "Darwin":
+        commands.append(["pbcopy"])
+    elif system == "Windows":
+        commands.append(["clip"])
+
+    for cmd in commands:
+        try:
+            subprocess.run(cmd, input=text.encode("utf-8"), check=True)
+            return True
+        except Exception:
+            continue
+
+    return False
+
+
 def init_project():
     if SOLO_DIR.exists():
         print("⚠️  A pasta '.solo' já existe neste diretório.")
@@ -55,38 +86,48 @@ def init_project():
     print("✅ Estrutura ShapeHarness criada com sucesso em '.solo/'!")
     print("👉 Próximo passo: Edite '.solo/PITCH.md' ou rode: shape prompt shaper")
 
-def generate_prompt(agent: str, slice_num: int = 1):
+
+def generate_prompt(agent: str, slice_num: int = 1, no_copy: bool = False):
     if not SOLO_DIR.exists():
         print("❌ Pasta '.solo' não encontrada. Rode 'shape init' primeiro.")
         return
 
     agent = agent.lower()
-    print("\n" + "=" * 50)
-    print(f"📋 COPIE E COLE ESTE PROMPT NA SUA IA ({agent.upper()}):")
-    print("=" * 50 + "\n")
-
-    if agent == "shaper":
-        print(
+    prompts = {
+        "shaper": (
             "Atue como o agente SHAPER definido em @.solo/AGENTS.md.\n"
             "Vou te contar minha ideia e meu Apetite (tempo máximo). "
             "Sua missão é me fazer no máximo 3 perguntas rápidas para cortar escopo "
             "e depois preencher o arquivo @.solo/PITCH.md de forma direta e enxuta."
-        )
-    elif agent == "slicer":
-        print(
+        ),
+        "slicer": (
             "Atue como o agente SLICER definido em @.solo/AGENTS.md.\n"
             "Leia o @.solo/PITCH.md e preencha o @.solo/SLICES.md dividindo o projeto "
             "em 3 a 5 fatias verticais completas (de ponta a ponta). Respeite rigorosamente os No-Gos."
-        )
-    elif agent == "builder":
-        print(
+        ),
+        "builder": (
             f"Atue como o agente BUILDER definido em @.solo/AGENTS.md.\n"
             f"Leia @.solo/PITCH.md e @.solo/SLICES.md.\n"
             f"Implemente APENAS a Fatia {slice_num} de ponta a ponta. "
             f"Não crie nada fora do escopo e avise quando terminar para eu testar."
-        )
+        ),
+    }
 
-    print("\n" + "=" * 50 + "\n")
+    prompt_text = prompts[agent]
+
+    print("\n" + "=" * 50)
+    print(f"🤖 AGENTE: {agent.upper()}")
+    print("=" * 50 + "\n")
+    print(prompt_text)
+    print("\n" + "=" * 50)
+
+    if not no_copy:
+        if copy_to_clipboard(prompt_text):
+            print("📋 Prompt copiado automaticamente para a área de transferência (Ctrl+V)!")
+        else:
+            print("💡 Dica: Instale 'xclip' (sudo apt install xclip) para cópia automática.")
+    print()
+
 
 def show_status():
     slices_file = SOLO_DIR / "SLICES.md"
@@ -104,17 +145,20 @@ def show_status():
         if line.strip().startswith("- ["):
             print(f"  {line.strip()}")
 
+
 def main():
     parser = argparse.ArgumentParser(
         description="ShapeHarness: Framework leve de Shape Up + Vertical Slice para devs solo com IA."
     )
+    parser.add_argument("--version", action="version", version="ShapeHarness 0.2.0")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     subparsers.add_parser("init", help="Inicializa a pasta .solo com os templates.")
 
-    prompt_parser = subparsers.add_parser("prompt", help="Gera o prompt otimizado para um agente.")
+    prompt_parser = subparsers.add_parser("prompt", help="Gera e copia o prompt otimizado para um agente.")
     prompt_parser.add_argument("agent", choices=["shaper", "slicer", "builder"], help="Nome do agente.")
     prompt_parser.add_argument("--slice", type=int, default=1, help="Número da fatia (usado com builder).")
+    prompt_parser.add_argument("--no-copy", action="store_true", help="Apenas exibe o prompt sem copiar.")
 
     subparsers.add_parser("status", help="Mostra o progresso das fatias verticais.")
 
@@ -123,9 +167,10 @@ def main():
     if args.command == "init":
         init_project()
     elif args.command == "prompt":
-        generate_prompt(args.agent, args.slice)
+        generate_prompt(args.agent, args.slice, args.no_copy)
     elif args.command == "status":
         show_status()
+
 
 if __name__ == "__main__":
     main()

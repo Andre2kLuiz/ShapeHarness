@@ -13,19 +13,19 @@ A maioria dos frameworks de desenvolvimento com IA (como o BMAD) foi projetada p
 - **Zero Excesso de Contexto:** Injeta apenas a fatia exata que você está construindo no momento — economizando tokens e evitando alucinações da IA.
 - **Mentalidade Shape Up:** Obriga você a definir um **Apetite** (orçamento fixo de tempo) e **No-Gos** (o que não será feito) antes de escrever a primeira linha de código.
 - **Vertical Slicing (Fatias Verticais):** Constrói funcionalidades completas de ponta a ponta (Banco + Lógica + Interface) uma fatia por vez, em vez de camadas técnicas desconexas.
-- **Zero Dependências:** CLI em Python puro (apenas biblioteca padrão). Funciona perfeitamente com Antigravity, Cursor, Windsurf, VS Code ou qualquer chat de IA.
+- **Cópia Automática & Zero Dependências:** CLI em Python puro (apenas biblioteca padrão) que já copia os prompts direto para o seu `Ctrl+V`. Funciona perfeitamente com Antigravity, Cursor, Windsurf, VS Code ou qualquer chat de IA.
 
 ---
 
 ## 🚀 Instalação
 
-Instale diretamente do GitHub via `pip`:
+Instale diretamente do GitHub via `pip` ou `pipx`:
 
 ```bash
-pip install git+https://github.com/Andre2kLuiz/ShapeHarness.git
+pip install git+https://github.com
 ```
 
-*(Ou clone o repositório e rode `pip install -e .` para desenvolvimento local).*
+*(Ou clone o repositório e rode `pip install -e .` para desenvolvimento local. No Linux, ter `xclip`, `xsel` ou `wl-copy` instalado habilita a cópia automática para a área de transferência).*
 
 ---
 
@@ -39,7 +39,7 @@ shape init
 Isso cria o diretório `.solo/` com os arquivos `PITCH.md`, `SLICES.md` e `AGENTS.md`.
 
 ### 2. Modele e Fatie seu MVP
-Gere o prompt para o agente **Shaper** cortar escopo e definir seu Pitch:
+Gere e copie automaticamente o prompt para o agente **Shaper** cortar escopo e definir seu Pitch:
 ```bash
 shape prompt shaper
 ```
@@ -49,7 +49,7 @@ shape prompt slicer
 ```
 
 ### 3. Construa uma fatia por vez (Contexto Limpo)
-Abra um chat novo na sua IDE com IA e gere o prompt focado para a fatia atual:
+Abra um chat novo na sua IDE com IA, gere o prompt focado para a fatia atual (ele já vai direto para a área de transferência) e cole com `Ctrl+V`:
 ```bash
 shape prompt builder --slice 1
 ```
@@ -57,6 +57,10 @@ Teste a fatia funcionando, marque `[x]` no arquivo `.solo/SLICES.md`, faça o co
 ```bash
 shape status
 ```
+
+### Opções Extras do CLI
+- `shape prompt <agente> --no-copy`: Exibe o prompt apenas no terminal, sem copiar para a área de transferência.
+- `shape --version`: Mostra a versão instalada (`ShapeHarness 0.2.0`).
 
 ---
 
