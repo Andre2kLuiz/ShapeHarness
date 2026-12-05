@@ -1,3 +1,4 @@
+
 import argparse
 import platform
 import re
@@ -75,7 +76,6 @@ def copy_to_clipboard(text: str) -> bool:
     return False
 
 def setup_ide_hooks():
-    """Cria arquivos de integração para IDEs com IA reconhecerem os slash commands."""
     hook_content = (
         "# ShapeHarness Integration\n"
         "Sempre siga as regras e os slash commands (`/help`, `/shaper`, `/slicer`, `/builder`, `/review`, `/status`) "
@@ -90,14 +90,13 @@ def init_project():
     if SOLO_DIR.exists():
         print("⚠️  A pasta '.solo' já existe neste diretório.")
         return
-
     SOLO_DIR.mkdir()
     for filename, content in TEMPLATES.items():
         (SOLO_DIR / filename).write_text(content, encoding="utf-8")
-
     setup_ide_hooks()
     print("✅ ShapeHarness inicializado em '.solo/' (com suporte a /help na IDE)!")
     print("👉 Próximo passo: Rode 'shape prompt shaper' ou digite '/shaper' no chat da IA.")
+
 
 def get_next_slice_number() -> int:
     slices_file = SOLO_DIR / "SLICES.md"
@@ -237,4 +236,58 @@ def show_help_guide():
    shape done 1              -> Marca a Fatia 1 como concluída [x]
    shape status              -> Mostra o progresso das fatias
    shape cycle v1            -> Arquiva o ciclo atual em .solo/archive/v1 e inicia um novo
+
+2. SLASH COMMANDS DIRETO NO CHAT DA IA (Após rodar 'shape init'):
+   /help                     -> Mostra todos os comandos e explica o método na IA
+   /shaper                   -> Inicia a modelagem do PITCH.md
+   /slicer                   -> Gera as fatias verticais no SLICES.md
+   /builder 1                -> Constrói a Fatia 1 de ponta a ponta
+   /review                   -> Revisa o código em busca de bugs e desvios
+   /status                   -> Exibe o status do ciclo atual
 """
+    print(guide)
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="ShapeHarness: Framework leve de Shape Up + Vertical Slice para devs solo com IA."
+    )
+    parser.add_argument("--version", action="version", version="ShapeHarness 0.3.0")
+    subparsers = parser.add_subparsers(dest="command")
+
+    subparsers.add_parser("init", help="Inicializa a pasta .solo e hooks de IDE.")
+    subparsers.add_parser("help", help="Exibe o guia completo de comandos CLI e Slash Commands.")
+
+    prompt_parser = subparsers.add_parser("prompt", help="Gera e copia o prompt otimizado para um agente.")
+    prompt_parser.add_argument(
+        "agent",
+        choices=["shaper", "slicer", "builder", "next", "review"],
+        help="Agente ou 'next' para a próxima fatia pendente."
+    )
+    prompt_parser.add_argument("-s", "--slice", type=int, default=None, help="Número da fatia (usado com builder).")
+    prompt_parser.add_argument("--no-copy", action="store_true", help="Apenas exibe o prompt sem copiar.")
+
+    done_parser = subparsers.add_parser("done", help="Marca uma fatia como concluída [x].")
+    done_parser.add_argument("slice", type=int, help="Número da fatia concluída.")
+
+    cycle_parser = subparsers.add_parser("cycle", help="Arquiva o ciclo atual e inicia um novo.")
+    cycle_parser.add_argument("name", help="Nome do ciclo a arquivar (ex: v1, mvp).")
+
+    subparsers.add_parser("status", help="Mostra o progresso das fatias verticais.")
+
+    args = parser.parse_args()
+
+    if args.command == "init":
+        init_project()
+    elif args.command == "help" or args.command is None:
+        show_help_guide()
+    elif args.command == "prompt":
+        generate_prompt(args.agent, args.slice, args.no_copy)
+    elif args.command == "done":
+        mark_slice_done(args.slice)
+    elif args.command == "cycle":
+        start_new_cycle(args.name)
+    elif args.command == "status":
+        show_status()
+
+if __name__ == "__main__":
+    main()
