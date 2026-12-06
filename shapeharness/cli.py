@@ -8,8 +8,8 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from shape_harness.models import parse_slices, next_pending
-from shape_harness.models.slice import mark_done
+from shapeharness.models import parse_slices, next_pending
+from shapeharness.models.slice import mark_done
 
 SOLO_DIR = Path(".solo")
 ARCHIVE_DIR = SOLO_DIR / "archive"

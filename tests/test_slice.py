@@ -1,8 +1,8 @@
 
 import unittest
 
-from shape_harness.models import Slice, parse_slices
-from shape_harness.models.slice import mark_done, next_pending
+from shapeharness.models import Slice, parse_slices
+from shapeharness.models.slice import mark_done, next_pending
 
 SAMPLE = """# Stack & Regras
 - **Tech:** Python + Streamlit
