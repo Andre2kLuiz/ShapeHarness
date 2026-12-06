@@ -7,9 +7,12 @@ import re
 import shutil
 import subprocess
 from pathlib import Path
+from importlib import resources
 
 from shapeharness.models import parse_slices, next_pending
 from shapeharness.models.slice import mark_done
+
+TEMPLATE_FILES = ["PITCH.md", "SLICES.md", "AGENTS.md"]
 
 SOLO_DIR = Path(".solo")
 ARCHIVE_DIR = SOLO_DIR / "archive"
@@ -18,49 +21,8 @@ SLICES_FILE = SOLO_DIR / "SLICES.md"
 # Letras, números, ponto, sublinhado e hífen; precisa começar com letra ou número
 CYCLE_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 
-TEMPLATES = {
-    "PITCH.md": """# Pitch: [Nome do Projeto / Ciclo]
-- **Apetite (Prazo Máximo):** [Ex: 15 horas / 2 semanas]
-- **Problema:** [1 frase sobre a dor real]
-- **Usuário:** [Quem vai usar nesta versão]
-
-## Caminho Feliz (Core do Ciclo)
-1. [Passo 1 do usuário]
-2. [Passo 2 do usuário]
-3. [Resultado entregue]
-
-## No-Gos (Proibido fazer agora)
-- Sem [ex: painel admin complexo / gateway de pagamento]
-- Sem arquitetura complexa (manter simples)
-""",
-    "SLICES.md": """# Stack & Regras
-- **Tech:** [Ex: Python + Streamlit / FastAPI + SQLite]
-- **Regra:** Código direto, arquivos curtos, zero over-engineering.
-
-# Fatias Verticais (Executar 1 por vez)
-- [ ] **Fatia 1 (Caminho Feliz):** Criar estrutura mínima e fazer o fluxo principal rodar de ponta a ponta.
-- [ ] **Fatia 2 (Persistência):** Salvar dados reais e validar entradas básicas.
-- [ ] **Fatia 3 (Deploy):** Preparar dependências e publicar.
-""",
-    "AGENTS.md": """# Regras e Slash Commands do ShapeHarness (Shape Up + Vertical Slice)
-
-## Slash Commands no Chat da IA
-Se o usuário digitar um dos comandos abaixo no chat, execute imediatamente a ação correspondente:
-- **`/help`**: Liste os comandos disponíveis no chat (`/shaper`, `/slicer`, `/builder [N]`, `/review`, `/status`) e no terminal (`shape init`, `shape prompt next`, `shape done [N]`, `shape cycle [nome]`, `shape status`), explicando brevemente o fluxo Shape Up + Vertical Slice.
-- **`/shaper`**: Atue como SHAPER. Faça até 3 perguntas curtas para cortar escopo e preencha `@.solo/PITCH.md` respeitando o Apetite.
-- **`/slicer`**: Atue como SLICER. Leia `@.solo/PITCH.md` e preencha `@.solo/SLICES.md` com 3 a 5 fatias verticais completas.
-- **`/builder [N]`**: Atue como BUILDER. Leia `@.solo/PITCH.md` e `@.solo/SLICES.md` e implemente APENAS a Fatia N (ou a próxima `- [ ]` se N não for informado).
-- **`/review`**: Atue como REVIEWER. Revise o código alterado em busca de bugs críticos, falhas de validação e excesso de complexidade, sem reescrever o que já funciona.
-- **`/status`**: Leia `@.solo/SLICES.md` e mostre o progresso atual do ciclo.
-
-## Personas do Harness
-1. **Shaper:** Corta funcionalidades sem piedade. Tudo que não for essencial vai para `No-Gos`.
-2. **Slicer:** Cada fatia deve entregar valor visível (Banco + Lógica + Interface). Nunca separe por camadas técnicas.
-3. **Builder:** Proibido criar arquivos extras, refatorar o que não foi pedido ou adicionar recursos fora do `PITCH.md`.
-4. **Reviewer:** Foco cirúrgico em bugs, segurança básica e aderência ao `PITCH.md`.
-"""
-}
-
+def load_template(name: str) -> str:
+    return resources.files("shapeharness.templates").joinpath(name).read_text(encoding="utf-8")
 
 def write_atomic(path: Path, content: str) -> None:
     """Escreve em um arquivo temporário e substitui o original. Evita arquivo pela metade."""
@@ -198,8 +160,8 @@ def init_project():
         print("👉 Para atualizar as regras de IDE, rode 'shape hooks'.")
         return
     solo.mkdir()
-    for filename, content in TEMPLATES.items():
-        write_atomic(solo / filename, content)
+    for filename in TEMPLATE_FILES:
+        write_atomic(solo / filename, load_template(filename))
     setup_ide_hooks(root)
     print(f"✅ ShapeHarness inicializado em '{solo}' (com suporte a /help na IDE)!")
     print("👉 Próximo passo: Rode 'shape prompt shaper' ou digite '/shaper' no chat da IA.")
@@ -332,7 +294,7 @@ def start_new_cycle(cycle_name: str, assume_yes: bool = False):
         src = SOLO_DIR / fname
         if src.exists():
             shutil.move(str(src), str(target_dir / fname))
-        write_atomic(SOLO_DIR / fname, TEMPLATES[fname])
+        write_atomic(SOLO_DIR / fname, load_template(fname))
 
     print(f"📦 Ciclo anterior arquivado em '.solo/archive/{cycle_name}/'!")
     print("🚀 Novo ciclo iniciado! Rode 'shape prompt shaper' ou digite '/shaper' na IA.")

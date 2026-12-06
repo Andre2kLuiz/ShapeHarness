@@ -26,3 +26,6 @@ shape = "shapeharness.cli:main"
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["shapeharness*"]
+
+[tool.setuptools.package-data]
+shapeharness = ["templates/*.md"]

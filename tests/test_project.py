@@ -1,5 +1,3 @@
-
-from shapeharness import cli
 import contextlib
 import io
 import tempfile
@@ -7,6 +5,7 @@ import unittest
 from pathlib import Path
 
 from shapeharness import cli
+
 
 class ProjectRootTest(unittest.TestCase):
     def setUp(self):
@@ -40,8 +39,8 @@ class StartNewCycleTest(unittest.TestCase):
         self.root = Path(self.tmp.name).resolve()
         solo = self.root / ".solo"
         solo.mkdir()
-        for name, content in cli.TEMPLATES.items():
-            (solo / name).write_text(content, encoding="utf-8")
+        for name in cli.TEMPLATE_FILES:
+            (solo / name).write_text(cli.load_template(name), encoding="utf-8")
         cli.set_project_root(self.root)
 
     def tearDown(self):
@@ -58,7 +57,7 @@ class StartNewCycleTest(unittest.TestCase):
         self.assertEqual(archived.read_text(encoding="utf-8"), "pitch antigo")
         self.assertEqual(
             (self.root / ".solo" / "PITCH.md").read_text(encoding="utf-8"),
-            cli.TEMPLATES["PITCH.md"],
+            cli.load_template("PITCH.md"),
         )
 
     def test_nao_sobrescreve_ciclo_ja_arquivado(self):
