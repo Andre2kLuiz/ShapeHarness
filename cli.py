@@ -1,3 +1,6 @@
+
+from __future__ import annotations
+from ast import Slice
 import argparse
 import platform
 import re
@@ -5,15 +8,13 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from shape_harness.models import parse_slices, next_pending
+from shape_harness.models.slice import mark_done
+
 SOLO_DIR = Path(".solo")
 ARCHIVE_DIR = SOLO_DIR / "archive"
 SLICES_FILE = SOLO_DIR / "SLICES.md"
 
-# Linha de fatia: "- [ ] ..." ou "- [x] ..." / "- [X] ..."
-SLICE_RE = re.compile(r"^\s*- \[([ xX])\]")
-# Cabeçalhos de nível 1 ("# Titulo"), não "## Subtitulo"
-HEADER_RE = re.compile(r"^#\s")
-SECTION_RE = re.compile(r"^#\s+Fatias")
 # Letras, números, ponto, sublinhado e hífen; precisa começar com letra ou número
 CYCLE_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 
@@ -90,39 +91,17 @@ def set_project_root(root: Path) -> None:
     ARCHIVE_DIR = SOLO_DIR / "archive"
     SLICES_FILE = SOLO_DIR / "SLICES.md"
 
-def _find_slice_indices(lines: list[str]) -> list[int]:
-    """Retorna os índices das linhas de fatia. Só conta checkboxes dentro da seção '# Fatias'.
-    Se o arquivo não tiver essa seção, conta todos os checkboxes."""
-    has_section = any(SECTION_RE.match(line) for line in lines)
-    in_section = not has_section
-    indices = []
-    for i, line in enumerate(lines):
-        if HEADER_RE.match(line):
-            if has_section:
-                in_section = bool(SECTION_RE.match(line))
-            continue
-        if in_section and SLICE_RE.match(line):
-            indices.append(i)
-    return indices
-
-
-def _load_slices() -> tuple[list[str], list[int]] | None:
-    """Fonte única de verdade: retorna (linhas do arquivo, índices das fatias) ou None se não existir."""
+def _load_slices() -> tuple[list[str], list[Slice]] | None:
+    """Retorna (linhas do arquivo, fatias) ou None se o SLICES.md não existir."""
     if not SLICES_FILE.exists():
         return None
     lines = SLICES_FILE.read_text(encoding="utf-8").splitlines()
-    return lines, _find_slice_indices(lines)
+    return lines, parse_slices(lines)
 
 
 def _slice_count() -> int:
     loaded = _load_slices()
     return len(loaded[1]) if loaded else 0
-
-
-def _is_done(line: str) -> bool:
-    match = SLICE_RE.match(line)
-    return bool(match) and match.group(1) != " "
-
 
 def copy_to_clipboard(text: str) -> bool:
     system = platform.system()
@@ -229,17 +208,16 @@ def update_hooks():
     """Recria/atualiza só as regras de IDE na raiz do projeto encontrado."""
     setup_ide_hooks(SOLO_DIR.parent)
     print("✅ Regras de IDE sincronizadas com a raiz do projeto.")
+
 def get_next_slice_number() -> int:
     loaded = _load_slices()
     if loaded is None:
         return 1
-    lines, indices = loaded
-    if not indices:
-        return 1
-    for n, i in enumerate(indices, start=1):
-        if not _is_done(lines[i]):
-            return n
-    return len(indices)
+    _, slices = loaded
+    pending = next_pending(slices)
+    if pending is not None:
+        return pending.number
+    return len(slices) if slices else 1
 
 
 def generate_prompt(agent: str, slice_num: int | None = None, no_copy: bool = False):
@@ -308,8 +286,8 @@ def mark_slice_done(slice_num: int):
         print("❌ Arquivo '.solo/SLICES.md' não encontrado.")
         return
 
-    lines, indices = loaded
-    total = len(indices)
+    lines, slices = loaded
+    total = len(slices)
     if total == 0:
         print("❌ Nenhuma fatia encontrada no SLICES.md.")
         return
@@ -317,9 +295,8 @@ def mark_slice_done(slice_num: int):
         print(f"❌ Fatia {slice_num} inválida. Use um número entre 1 e {total}.")
         return
 
-    i = indices[slice_num - 1]
-    lines[i] = re.sub(r"\[[ xX]\]", "[x]", lines[i], count=1)
-    write_atomic(SLICES_FILE, "\n".join(lines) + "\n")
+    target = next(s for s in slices if s.number == slice_num)
+    write_atomic(SLICES_FILE, "\n".join(mark_done(lines, target)) + "\n")
     print(f"✅ Fatia {slice_num} marcada como concluída!")
     show_status()
 
@@ -367,13 +344,11 @@ def show_status():
         print("❌ Arquivo '.solo/SLICES.md' não encontrado.")
         return
 
-    lines, indices = loaded
-    total = len(indices)
-    done = sum(1 for i in indices if _is_done(lines[i]))
-
-    print(f"📊 Progresso do Ciclo Atual: {done}/{total} fatias concluídas.")
-    for i in indices:
-        print(f"  {lines[i].strip()}")
+    lines, slices = loaded
+    done = sum(1 for s in slices if s.done)
+    print(f"📊 Progresso do Ciclo Atual: {done}/{len(slices)} fatias concluídas.")
+    for s in slices:
+        print(f"  {lines[s.line_index].strip()}")
 
 
 def show_help_guide():

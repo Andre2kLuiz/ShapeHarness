@@ -7,10 +7,10 @@ name = "shape-harness"
 version = "0.4.0"
 description = "A lightweight, token-efficient AI Agent Harness for solo developers based on Shape Up and Vertical Slicing."
 readme = "README.md"
-requires-python = ">=3.8"
+requires-python = ">=3.9"
 license = { text = "MIT" }
 authors = [
-    { name = "Seu Nome", email = "seu.email@exemplo.com" }
+    { name = "André Luiz", email = "andre2kluiz@gmail.com" }
 ]
 keywords = ["ai", "agent-harness", "shape-up", "llm", "cli", "productivity"]
 classifiers = [
@@ -21,8 +21,8 @@ classifiers = [
 dependencies = []
 
 [project.scripts]
-shape = "shape_harness.cli:main"
+shape = "shapeharness.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["shape_harness*"]
+include = ["shapeharness*"]
