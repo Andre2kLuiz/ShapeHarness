@@ -8,6 +8,7 @@ import shutil
 import subprocess
 from pathlib import Path
 from importlib import resources
+from shapeharness.models import AGENTS
 
 from shapeharness.models import parse_slices, next_pending
 from shapeharness.models.slice import mark_done
@@ -200,33 +201,9 @@ def generate_prompt(agent: str, slice_num: int | None = None, no_copy: bool = Fa
             print(f"❌ Fatia {slice_num} inválida. Use um número entre 1 e {total}.")
             return
 
-    prompts = {
-        "shaper": (
-            "Atue como o agente SHAPER definido em @.solo/AGENTS.md.\n"
-            "Vou te contar minha ideia e meu Apetite (tempo máximo). "
-            "Sua missão é me fazer no máximo 3 perguntas rápidas para cortar escopo "
-            "e depois preencher o arquivo @.solo/PITCH.md de forma direta e enxuta."
-        ),
-        "slicer": (
-            "Atue como o agente SLICER definido em @.solo/AGENTS.md.\n"
-            "Leia o @.solo/PITCH.md e preencha o @.solo/SLICES.md dividindo o projeto "
-            "em 3 a 5 fatias verticais completas (de ponta a ponta). Respeite rigorosamente os No-Gos."
-        ),
-        "builder": (
-            f"Atue como o agente BUILDER definido em @.solo/AGENTS.md.\n"
-            f"Leia @.solo/PITCH.md e @.solo/SLICES.md.\n"
-            f"Implemente APENAS a Fatia {slice_num} de ponta a ponta. "
-            f"Não crie nada fora do escopo e avise quando terminar para eu testar."
-        ),
-        "review": (
-            "Atue como o agente REVIEWER definido em @.solo/AGENTS.md.\n"
-            "Leia @.solo/PITCH.md e revise o código implementado até agora. "
-            "Aponte apenas bugs críticos, falhas de validação de entrada ou desvios dos No-Gos."
-        ),
-    }
-
-    prompt_text = prompts[agent]
-    label = f"{agent.upper()} (Fatia {slice_num})" if agent == "builder" else agent.upper()
+        agent_def = AGENTS[agent]
+        prompt_text = agent_def.render(slice_num)
+        label = f"{agent.upper()} (Fatia {slice_num})" if agent_def.needs_slice else agent.upper()
 
     print("\n" + "=" * 50)
     print(f"🤖 AGENTE: {label}")

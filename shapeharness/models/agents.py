@@ -1,0 +1,58 @@
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Agent:
+    name: str
+    template: str
+    needs_slice: bool = False
+
+    def render(self, slice_num: int | None = None) -> str:
+        """Preenche o template. Usa replace em vez de format para não quebrar com chaves do texto."""
+        text = self.template
+        if self.needs_slice:
+            if slice_num is None:
+                raise ValueError(f"O agente '{self.name}' precisa de um número de fatia.")
+            text = text.replace("{slice}", str(slice_num))
+        return text
+
+
+AGENTS: dict[str, Agent] = {
+    "shaper": Agent(
+        name="shaper",
+        template=(
+            "Atue como o agente SHAPER definido em @.solo/AGENTS.md.\n"
+            "Vou te contar minha ideia e meu Apetite (tempo máximo). "
+            "Sua missão é me fazer no máximo 3 perguntas rápidas para cortar escopo "
+            "e depois preencher o arquivo @.solo/PITCH.md de forma direta e enxuta."
+        ),
+    ),
+    "slicer": Agent(
+        name="slicer",
+        template=(
+            "Atue como o agente SLICER definido em @.solo/AGENTS.md.\n"
+            "Leia o @.solo/PITCH.md e preencha o @.solo/SLICES.md dividindo o projeto "
+            "em 3 a 5 fatias verticais completas (de ponta a ponta). Respeite rigorosamente os No-Gos."
+        ),
+    ),
+    "builder": Agent(
+        name="builder",
+        template=(
+            "Atue como o agente BUILDER definido em @.solo/AGENTS.md.\n"
+            "Leia @.solo/PITCH.md e @.solo/SLICES.md.\n"
+            "Implemente APENAS a Fatia {slice} de ponta a ponta. "
+            "Não crie nada fora do escopo e avise quando terminar para eu testar."
+        ),
+        needs_slice=True,
+    ),
+    "review": Agent(
+        name="review",
+        template=(
+            "Atue como o agente REVIEWER definido em @.solo/AGENTS.md.\n"
+            "Leia @.solo/PITCH.md e revise o código implementado até agora. "
+            "Aponte apenas bugs críticos, falhas de validação de entrada ou desvios dos No-Gos."
+        ),
+    ),
+}
