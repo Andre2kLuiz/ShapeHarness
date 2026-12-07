@@ -8,6 +8,9 @@
 2. [Passo 2 do usuário]
 3. [Resultado entregue]
 
+## Rabbit Holes (riscos que podem consumir o apetite)
+- [Ex: parsing de PDF pode exigir OCR; decidir antes de começar]
+
 ## No-Gos (Proibido fazer agora)
 - Sem [ex: painel admin complexo / gateway de pagamento]
 - Sem arquitetura complexa (manter simples)
