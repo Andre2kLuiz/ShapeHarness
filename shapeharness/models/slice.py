@@ -7,9 +7,9 @@ from dataclasses import dataclass
 # Linha de fatia: "- [ ] ..." ou "- [x] ..." / "- [X] ..."
 SLICE_RE = re.compile(r"^\s*- \[([ xX])\]\s*(.*)$")
 # Cabeçalho de nível 1 ("# Titulo"), não "## Subtitulo"
-HEADER_RE = re.compile(r"^#\s")
+HEADER_RE = re.compile(r"^#{1,2}\s")
 # Seção que contém as fatias
-SECTION_RE = re.compile(r"^#\s+Fatias")
+SECTION_RE = re.compile(r"^#{1,2}\s+Fatias", re.IGNORECASE)
 
 
 @dataclass(frozen=True)

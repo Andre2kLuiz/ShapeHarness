@@ -43,6 +43,7 @@ AGENTS: dict[str, Agent] = {
             "Atue como o agente BUILDER definido em @.solo/AGENTS.md.\n"
             "Leia @.solo/PITCH.md e @.solo/SLICES.md.\n"
             "Implemente APENAS a Fatia {slice} de ponta a ponta. "
+            "Antes de escrever código, liste mentalmente ou no chat 3 a 5 passos curtos para concluir a Fatia {slice} e execute um por vez."
             "Não crie nada fora do escopo e avise quando terminar para eu testar."
         ),
         needs_slice=True,

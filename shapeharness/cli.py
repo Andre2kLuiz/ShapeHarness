@@ -1,6 +1,6 @@
 
 from __future__ import annotations
-from ast import Slice
+
 import argparse
 import platform
 import re
@@ -12,9 +12,16 @@ from pathlib import Path
 from importlib import resources
 from shapeharness.models import AGENTS
 from shapeharness.models import parse_slices, next_pending
-from shapeharness.models.slice import mark_done
+from shapeharness.models.slice import Slice, mark_done
 
 TEMPLATE_FILES = ["PITCH.md", "SLICES.md", "AGENTS.md"]
+
+IDE_RULE_FILES = [
+    ".cursorrules",
+    ".windsurfrules",
+    "CLAUDE.md",
+    "AGENTS.md",
+]
 
 SOLO_DIR = Path(".solo")
 ARCHIVE_DIR = SOLO_DIR / "archive"
@@ -140,8 +147,9 @@ def _upsert_hook(path: Path) -> None:
         print(f"✅ Regras do ShapeHarness {action} em '{path.name}'.")
 
 
+
 def setup_ide_hooks(root: Path) -> None:
-    for rule_file in [".cursorrules", ".windsurfrules"]:
+    for rule_file in IDE_RULE_FILES:
         _upsert_hook(root / rule_file)
 
 
