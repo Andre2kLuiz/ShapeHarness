@@ -322,7 +322,7 @@ def main():
     parser = argparse.ArgumentParser(
         description="ShapeHarness: Framework leve de Shape Up + Vertical Slice para devs solo com IA."
     )
-    parser.add_argument("--version", action="version", version="ShapeHarness 0.5.4")
+    parser.add_argument("--version", action="version", version="ShapeHarness 0.5.5")
     subparsers = parser.add_subparsers(dest="command")
 
     subparsers.add_parser("init", help="Inicializa a pasta .solo e hooks de IDE.")
