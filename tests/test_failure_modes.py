@@ -59,15 +59,14 @@ class FailureModesTest(unittest.TestCase):
 
     def test_done_sem_slices_orienta_init(self):
         output, _ = self.run_cli("done", "1")
-        self.assertIn("não encontrado", output)
+        self.assertIn("shape init", output)
 
-    def test_slices_corrompido_com_bytes_invalidos_nao_crasha(self):
+    def test_slices_com_encoding_invalido_mostra_erro_amigavel(self):
         (self.root / ".solo").mkdir()
         (self.root / ".solo" / "SLICES.md").write_bytes(b"# Fatias\n\xff\xfe- [ ] x\n")
-        with self.assertRaises(UnicodeDecodeError):
-            self.run_cli("status")
-        # Registro: o erro de encoding ainda sobe sem tratamento.
-        # Ver a seção "Ajuste opcional" abaixo.
+        output, code = self.run_cli("status")
+        self.assertEqual(code, 1)
+        self.assertIn("UTF-8", output)
 
     @unittest.skipIf(hasattr(os, "geteuid") and os.geteuid() == 0, "root ignora permissões")
     def test_solo_somente_leitura_mostra_erro_amigavel(self):
