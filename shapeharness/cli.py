@@ -201,9 +201,9 @@ def generate_prompt(agent: str, slice_num: int | None = None, no_copy: bool = Fa
             print(f"❌ Fatia {slice_num} inválida. Use um número entre 1 e {total}.")
             return
 
-        agent_def = AGENTS[agent]
-        prompt_text = agent_def.render(slice_num)
-        label = f"{agent.upper()} (Fatia {slice_num})" if agent_def.needs_slice else agent.upper()
+    agent_def = AGENTS[agent]
+    prompt_text = agent_def.render(slice_num)
+    label = f"{agent.upper()} (Fatia {slice_num})" if agent_def.needs_slice else agent.upper()
 
     print("\n" + "=" * 50)
     print(f"🤖 AGENTE: {label}")
@@ -345,7 +345,7 @@ def main():
     cycle_parser.add_argument("-y", "--yes", action="store_true", help="Não pedir confirmação.")
 
     subparsers.add_parser("status", help="Mostra o progresso das fatias verticais.")
-
+    subparsers.add_parser("hooks", help="Atualiza as regras em .cursorrules e .windsurfrules.")
     args = parser.parse_args()
 
     PROJECT_COMMANDS = {"prompt", "done", "cycle", "status", "hooks"}
@@ -370,7 +370,7 @@ def main():
         show_status()
     elif args.command == "hooks":
         update_hooks()
-
+    
 
 if __name__ == "__main__":
     main()
