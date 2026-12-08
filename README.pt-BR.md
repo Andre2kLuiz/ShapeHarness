@@ -139,6 +139,18 @@ Comandos como `status`, `done`, `prompt`, `cycle` e `hooks` procuram o `.solo/` 
 
 ---
 
+## 🧩 Compatibilidade
+
+O CLI funciona em qualquer terminal. Os slash commands e o comportamento dos agentes dependem de a IDE ler `.solo/AGENTS.md` e os arquivos de regras (`.cursorrules`, `.windsurfrules`):
+
+| Ambiente | Situação |
+| :--- | :--- |
+| Cursor | Testado:  |
+| Windsurf | Testado: |
+| Outras ferramentas | Não testado. Cole o prompt de `shape prompt` manualmente. |
+
+Se um ambiente não ler `@.solo/AGENTS.md`, o agente não terá as regras. A saída de `shape prompt` sempre inclui as instruções completas, então funciona como alternativa.
+
 ## 📄 Licença
 
 MIT
