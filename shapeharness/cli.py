@@ -66,6 +66,14 @@ def _slice_count() -> int:
     loaded = _load_slices()
     return len(loaded[1]) if loaded else 0
 
+def _all_slices_done() -> bool:
+    """True quando há fatias e todas estão concluídas."""
+    loaded = _load_slices()
+    if loaded is None:
+        return False
+    _, slices = loaded
+    return bool(slices) and next_pending(slices) is None
+
 def copy_to_clipboard(text: str) -> bool:
     system = platform.system()
     commands = []
@@ -189,6 +197,12 @@ def generate_prompt(agent: str, slice_num: int | None = None, no_copy: bool = Fa
         return
 
     agent = agent.lower()
+    wants_next_slice = agent == "next" or (agent == "builder" and slice_num is None)
+    if wants_next_slice and _all_slices_done():
+        print("✅ Todas as fatias deste ciclo estão concluídas.")
+        print("👉 Rode 'shape cycle <nome>' para arquivar o ciclo e iniciar o próximo.")
+        return
+
     if agent == "next":
         agent = "builder"
         slice_num = get_next_slice_number()

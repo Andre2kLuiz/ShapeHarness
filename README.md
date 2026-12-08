@@ -4,7 +4,7 @@
 
 **A lightweight, token-efficient AI Agent Harness for solo developers, powered by Shape Up and Vertical Slicing.**
 
-Most AI development frameworks (like BMAD) are designed for multi-person teams, generating dozens of heavy markdown files that bloat your LLM's context window and burn tokens fast. **ShapeHarness** cuts the bureaucracy down to **2 core files** and **4 focused agent modes**, keeping solo developers and AI coding assistants locked onto shipping a working MVP fast.
+Most AI development frameworks (like BMAD) are designed for multi-person teams, generating dozens of heavy markdown files that bloat your LLM's context window and burn tokens fast. **ShapeHarness** cuts the bureaucracy down to **3 core files** and **4 focused agent modes**, keeping solo developers and AI coding assistants locked onto shipping a working MVP fast.
 
 ---
 
