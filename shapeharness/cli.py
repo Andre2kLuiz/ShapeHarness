@@ -6,10 +6,11 @@ import platform
 import re
 import shutil
 import subprocess
+import sys
+
 from pathlib import Path
 from importlib import resources
 from shapeharness.models import AGENTS
-
 from shapeharness.models import parse_slices, next_pending
 from shapeharness.models.slice import mark_done
 
@@ -333,7 +334,7 @@ def show_help_guide():
     print(guide)
 
 
-def main():
+def _main():
     parser = argparse.ArgumentParser(
         description="ShapeHarness: Framework leve de Shape Up + Vertical Slice para devs solo com IA."
     )
@@ -385,7 +386,19 @@ def main():
         show_status()
     elif args.command == "hooks":
         update_hooks()
-    
+
+def main():
+    """Ponto de entrada: traduz erros de arquivo em mensagens claras."""
+    try:
+        _main()
+    except OSError as exc:
+        print(f"❌ Erro de arquivo ({exc.strerror}): {exc.filename or 'caminho desconhecido'}.")
+        print("   Verifique as permissões da pasta .solo/.")
+        sys.exit(1)
+    except UnicodeDecodeError as exc:
+        print(f"❌ Não consegui ler um arquivo do .solo/ como UTF-8: {exc}.")
+        print("   Salve o SLICES.md e o PITCH.md em UTF-8.")
+        sys.exit(1)
 
 if __name__ == "__main__":
-    main()
+    _main()
