@@ -218,6 +218,19 @@ def generate_prompt(agent: str, slice_num: int | None = None, no_copy: bool = Fa
             print("💡 Dica: Instale 'xclip' (sudo apt install xclip) para cópia automática.")
     print()
 
+def _upgrade_hints() -> list[str]:
+    """Avisa seções novas que projetos criados em versões antigas não têm."""
+    hints = []
+    pitch = SOLO_DIR / "PITCH.md"
+    if pitch.exists() and "## Rabbit Holes" not in pitch.read_text(encoding="utf-8"):
+        hints.append(
+            "PITCH.md sem a seção 'Rabbit Holes'. Adicione-a para o Shaper registrar riscos."
+        )
+    if SLICES_FILE.exists() and "Definição de pronto" not in SLICES_FILE.read_text(encoding="utf-8"):
+        hints.append(
+            "SLICES.md sem 'Definição de pronto'. Adicione a linha para o `[x]` ter um critério fixo."
+        )
+    return hints
 
 def mark_slice_done(slice_num: int):
     loaded = _load_slices()
@@ -288,6 +301,8 @@ def show_status():
     print(f"📊 Progresso do Ciclo Atual: {done}/{len(slices)} fatias concluídas.")
     for s in slices:
         print(f"  {lines[s.line_index].strip()}")
+    for hint in _upgrade_hints():
+        print(f"💡 {hint}")
 
 
 def show_help_guide():

@@ -139,6 +139,18 @@ Commands such as `status`, `done`, `prompt`, `cycle`, and `hooks` search upward 
 
 ---
 
+## 🧩 Compatibility
+
+The CLI works in any terminal. The slash commands and agent behavior depend on your AI IDE reading `.solo/AGENTS.md` and the rules files (`.cursorrules`, `.windsurfrules`):
+
+| Environment | Status |
+| :--- | :--- |
+| Cursor | Tested:  |
+| Windsurf | Tested:  |
+| Other tools | Not tested. Paste the prompt from `shape prompt` manually. |
+
+If an environment does not read `@.solo/AGENTS.md`, the agent won't have the rules. The `shape prompt` output always includes the full instructions, so it works as a fallback.
+
 ## 📄 License
 
 MIT
