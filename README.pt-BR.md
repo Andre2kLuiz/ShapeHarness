@@ -60,7 +60,7 @@ Entre na pasta do seu projeto e execute:
 ```bash
 shape init
 ```
-Isso cria o diretório `.solo/` (`PITCH.md`, `SLICES.md`, `AGENTS.md`) e os ganchos de regras da IDE (`.cursorrules`, `.windsurfrules`).
+Isso cria o diretório `.solo/` (`PITCH.md`, `SLICES.md`, `AGENTS.md`) e os ganchos de regras da IDE (`.cursorrules`, `.windsurfrules`, `CLAUDE`, `.GitHub Copilot`).
 
 - Dentro de um repositório Git, o `.solo/` é criado na **raiz do repositório**, mesmo que você rode o comando de uma subpasta.
 - Fora de um repositório Git, ele é criado no diretório atual.
@@ -128,8 +128,8 @@ Só o bloco do ShapeHarness é substituído; o restante dos arquivos é preserva
 | `shape done <N>` | — | Marca a fatia `<N>` como concluída `[x]` |
 | `shape status` | `/status` | Exibe o progresso do ciclo atual |
 | `shape cycle <nome>` | — | Arquiva o ciclo atual e reseta para V2+ (pede confirmação; `--yes` pula) |
-| `shape hooks` | — | Atualiza as regras em `.cursorrules` e `.windsurfrules` |
-| `shape --version` | — | Mostra a versão instalada (`ShapeHarness 0.5.4`) |
+| `shape hooks` | — | Atualiza as regras em `.cursorrules`, `.windsurfrules`, `CLAUDE`, `GitHub Copilot` |
+| `shape --version` | — | Mostra a versão instalada (`ShapeHarness 0.5.9`) |
 
 *(Adicione `--no-copy` em qualquer comando `shape prompt` para apenas exibir no terminal sem copiar).*
 
@@ -141,12 +141,14 @@ Comandos como `status`, `done`, `prompt`, `cycle` e `hooks` procuram o `.solo/` 
 
 ## 🧩 Compatibilidade
 
-O CLI funciona em qualquer terminal. Os slash commands e o comportamento dos agentes dependem de a IDE ler `.solo/AGENTS.md` e os arquivos de regras (`.cursorrules`, `.windsurfrules`):
+O CLI funciona em qualquer terminal. Os slash commands e o comportamento dos agentes dependem de a IDE ler `.solo/AGENTS.md` e os arquivos de regras (`.cursorrules`, `.windsurfrules`, `CLAUDE.md`, `GitHub Copilot`):
 
 | Ambiente | Situação |
 | :--- | :--- |
 | Cursor | Testado:  |
-| Windsurf | Testado: |
+| Windsurf | Testado:  |
+| Claude |  
+| GitHub Copilot |  |
 | Outras ferramentas | Não testado. Cole o prompt de `shape prompt` manualmente. |
 
 Se um ambiente não ler `@.solo/AGENTS.md`, o agente não terá as regras. A saída de `shape prompt` sempre inclui as instruções completas, então funciona como alternativa.

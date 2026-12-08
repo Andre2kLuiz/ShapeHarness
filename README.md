@@ -60,7 +60,7 @@ Navigate to your project folder and run:
 ```bash
 shape init
 ```
-This creates a `.solo/` directory (`PITCH.md`, `SLICES.md`, `AGENTS.md`) and IDE rule hooks (`.cursorrules`, `.windsurfrules`).
+This creates a `.solo/` directory (`PITCH.md`, `SLICES.md`, `AGENTS.md`) and IDE rule hooks (`.cursorrules`, `.windsurfrules`, `CLAUDE.md`, `AGENTS.md`).
 
 - Inside a Git repository, `.solo/` is created at the **repository root**, even if you run the command from a subfolder.
 - Outside a Git repository, it is created in the current directory.
@@ -105,7 +105,7 @@ shape cycle v1
 `shape cycle` asks for confirmation before moving files. Use `shape cycle v1 --yes` to skip the prompt. Cycle names may contain only letters, numbers, `.`, `_` and `-`, and must start with a letter or number.
 
 ### 5. Update IDE rules
-If you installed a newer version of ShapeHarness, refresh the rules in `.cursorrules` and `.windsurfrules`:
+If you installed a newer version of ShapeHarness, refresh the rules in `.cursorrules`, `.windsurfrules`, `CLAUDE.md`, `AGENTS.md`:
 ```bash
 shape hooks
 ```
@@ -128,8 +128,8 @@ Only the ShapeHarness block is replaced; the rest of your files is preserved.
 | `shape done <N>` | — | Marks slice `<N>` as completed `[x]` |
 | `shape status` | `/status` | Displays current cycle progress |
 | `shape cycle <name>` | — | Archives current cycle and resets for V2+ (asks for confirmation; `--yes` skips it) |
-| `shape hooks` | — | Updates the rules in `.cursorrules` and `.windsurfrules` |
-| `shape --version` | — | Shows installed version (`ShapeHarness 0.5.4`) |
+| `shape hooks` | — | Updates the rules in `.cursorrules`, `.windsurfrules`, `CLAUDE.md`, `AGENTS.md` |
+| `shape --version` | — | Shows installed version (`ShapeHarness 0.5.9`) |
 
 *(Add `--no-copy` to any `shape prompt` command to print without copying to clipboard).*
 
@@ -145,8 +145,10 @@ The CLI works in any terminal. The slash commands and agent behavior depend on y
 
 | Environment | Status |
 | :--- | :--- |
-| Cursor | Tested:  |
-| Windsurf | Tested:  |
+| Cursor |  |
+| Windsurf | |
+| Claude |  |
+| GitHub Copilot |  |
 | Other tools | Not tested. Paste the prompt from `shape prompt` manually. |
 
 If an environment does not read `@.solo/AGENTS.md`, the agent won't have the rules. The `shape prompt` output always includes the full instructions, so it works as a fallback.
