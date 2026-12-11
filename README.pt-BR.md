@@ -55,6 +55,8 @@ Para instalar uma versão específica, acrescente a tag no fim, por exemplo `@v0
 
 ## 🛠️ Fluxo de Trabalho
 
+Primeira vez aqui? Siga o guia passo a passo em [docs/TUTORIAL.md](docs/TUTORIAL.md).
+
 ### 1. Inicialize seu projeto
 Entre na pasta do seu projeto e execute:
 ```bash
