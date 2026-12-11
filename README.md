@@ -55,6 +55,8 @@ To install a specific version, add the tag at the end, for example `@v0.5.3`.
 
 ## 🛠️ Workflow
 
+New here? Follow the step-by-step guide in [docs/TUTORIAL.md](docs/TUTORIAL.en.md).
+
 ### 1. Initialize your project
 Navigate to your project folder and run:
 ```bash
