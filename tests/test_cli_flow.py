@@ -128,12 +128,22 @@ class CliFlowTest(unittest.TestCase):
         output = self.run_cli("prompt", "builder", "-s", "1", "--no-copy")
         self.assertIn("BUILDER (Fatia 1)", output)
 
-    def test_prompt_next_sem_fatia_pendente_usa_ultima(self):
+    def test_prompt_next_com_ciclo_concluido_avisa(self):
         self.run_cli("init")
         for n in (1, 2, 3):
             self.run_cli("done", str(n))
         output = self.run_cli("prompt", "next", "--no-copy")
-        self.assertIn("Fatia 3", output)
+        self.assertIn("concluídas", output)
+        self.assertIn("shape cycle", output)
+        self.assertNotIn("AGENTE", output)
+
+    def test_prompt_builder_sem_fatia_com_ciclo_concluido_avisa(self):
+        self.run_cli("init")
+        for n in (1, 2, 3):
+            self.run_cli("done", str(n))
+        output = self.run_cli("prompt", "builder", "--no-copy")
+        self.assertIn("concluídas", output)
+        self.assertNotIn("AGENTE", output)
 
 
 if __name__ == "__main__":
