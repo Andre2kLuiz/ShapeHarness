@@ -1,9 +1,10 @@
 # Pitch: [Nome do Projeto / Ciclo]
-- **O que é (uma frase):** [Ex: Lista de tarefas pessoal que salva e filtra por prazo]
-- **Apetite (Prazo Máximo):** [Ex: 15 horas / 2 semanas]
-- **Problema:** [1 frase sobre a dor real]
-- **Usuário:** [Quem vai usar nesta versão]
-- **Sucesso:** [Como saber que o problema foi resolvido. Ex: consigo ver as tarefas vencendo esta semana em uma tela]
+- **O que é (uma frase):** [Defina o produto e sua ação central. Ex: Um sistema web leve para barbearias gerenciarem horários de múltiplos barbeiros]
+- **Apetite (Prazo Máximo):** [Tempo máximo de construção. Ex: 15 horas / 2 semanas]
+- **Problema:** [1 frase sobre a dor real atual. Ex: Barbeiros perdem clientes por conflitos de horário anotados no papel ou WhatsApp]
+- **Usuário:** [Quem opera o sistema nesta versão. Ex: Dono da barbearia e barbeiros parceiros via celular]
+- **Sucesso (Critério do Ciclo):** [O resultado prático ou experiência alcançada. Ex: O cliente agenda em menos de 1 minuto e o barbeiro visualiza o dia sem conflitos]
+
 
 ## Caminho Feliz (Core do Ciclo)
 1. [Passo 1 do usuário]
