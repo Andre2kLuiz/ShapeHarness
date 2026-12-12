@@ -30,6 +30,8 @@ PITCH_PLACEHOLDERS = (
     "[Quem",
 )
 
+PLACEHOLDER_RE = re.compile(r"\[[A-ZÀ-Ú][^\]]*\]")
+
 SLICES_PLACEHOLDERS = ("[Ex:",)
 
 IDE_RULE_FILES = [
@@ -105,7 +107,7 @@ def _project_stage() -> str:
 
     pitch_file = SOLO_DIR / "PITCH.md"
     pitch = pitch_file.read_text(encoding="utf-8") if pitch_file.exists() else ""
-    if not pitch.strip() or any(p in pitch for p in PITCH_PLACEHOLDERS):
+    if not pitch.strip() or PLACEHOLDER_RE.search(pitch):
         return "Rode `shape prompt shaper` (ou `/shaper` no chat) para definir o Pitch."
 
     loaded = _load_slices()
@@ -494,15 +496,15 @@ def _upgrade_hints() -> list[str]:
     hints = []
     pitch = SOLO_DIR / "PITCH.md"
     if pitch.exists():
-        pitch_text = pitch.read_text(encoding="utf-8")
-        if "## Rabbit Holes" not in pitch_text:
-            hints.append(
-                "PITCH.md sem a seção 'Rabbit Holes'. Adicione-a para o Shaper registrar riscos."
-            )
-    if SLICES_FILE.exists() and "definição de pronto" not in SLICES_FILE.read_text(encoding="utf-8").lower():
-        hints.append(
-            "SLICES.md sem 'Definição de pronto'. Adicione a linha para o `[x]` ter um critério fixo."
-        )
+        text = pitch.read_text(encoding="utf-8").lower()
+        if "## rabbit holes" not in text:
+            hints.append("PITCH.md sem a seção 'Rabbit Holes'. Adicione-a para o Shaper registrar riscos.")
+        if "o que é" not in text or "sucesso" not in text:
+            hints.append("PITCH.md sem 'O que é' ou 'Sucesso'. Adicione as linhas para dar âncora ao Builder.")
+    if SLICES_FILE.exists():
+        text = SLICES_FILE.read_text(encoding="utf-8").lower()
+        if "definição de pronto" not in text and "definição de pronto (dod)" not in text:
+            hints.append("SLICES.md sem 'Definição de Pronto'. Adicione a linha para o [x] ter um critério fixo.")
     return hints
 
 # 3. No final do arquivo, chame main() para proteger execuções diretas
