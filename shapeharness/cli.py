@@ -17,7 +17,19 @@ from shapeharness.models.slice import Slice, mark_done
 TEMPLATE_FILES = ["PITCH.md", "SLICES.md", "AGENTS.md"]
 
 # Trechos que só existem nos templates. Se ainda estão no PITCH ou no SLICES, o projeto não foi preenchido.
-PITCH_PLACEHOLDERS = ("[Nome do Projeto", "[1 frase", "[Ex:", "[Passo 1", "[Passo 2", "[Resultado", "[Quem vai usar")
+# 1. Atualize se mudar os colchetes do template PITCH.md
+PITCH_PLACEHOLDERS = (
+    "[Nome do Projeto",
+    "[Defina",
+    "[Tempo máximo",
+    "[1 frase",
+    "[Ex:",
+    "[Passo 1",
+    "[Passo 2",
+    "[Resultado",
+    "[Quem",
+)
+
 SLICES_PLACEHOLDERS = ("[Ex:",)
 
 IDE_RULE_FILES = [
@@ -281,11 +293,13 @@ def _upgrade_hints() -> list[str]:
     """Avisa seções novas que projetos criados em versões antigas não têm."""
     hints = []
     pitch = SOLO_DIR / "PITCH.md"
-    if pitch.exists() and "## Rabbit Holes" not in pitch.read_text(encoding="utf-8"):
-        hints.append(
-            "PITCH.md sem a seção 'Rabbit Holes'. Adicione-a para o Shaper registrar riscos."
-        )
-    if SLICES_FILE.exists() and "Definição de pronto" not in SLICES_FILE.read_text(encoding="utf-8"):
+    if pitch.exists():
+        pitch_text = pitch.read_text(encoding="utf-8")
+        if "## Rabbit Holes" not in pitch_text:
+            hints.append(
+                "PITCH.md sem a seção 'Rabbit Holes'. Adicione-a para o Shaper registrar riscos."
+            )
+    if SLICES_FILE.exists() and "definição de pronto" not in SLICES_FILE.read_text(encoding="utf-8").lower():
         hints.append(
             "SLICES.md sem 'Definição de pronto'. Adicione a linha para o `[x]` ter um critério fixo."
         )
@@ -461,5 +475,36 @@ def main():
         print("   Salve o SLICES.md e o PITCH.md em UTF-8.")
         sys.exit(1)
 
+# 1. Atualize se mudar os colchetes do template PITCH.md
+PITCH_PLACEHOLDERS = (
+    "[Nome do Projeto",
+    "[Defina",
+    "[Tempo máximo",
+    "[1 frase",
+    "[Ex:",
+    "[Passo 1",
+    "[Passo 2",
+    "[Resultado",
+    "[Quem",
+)
+
+# 2. Deixe a checagem de case-insensitive em _upgrade_hints
+def _upgrade_hints() -> list[str]:
+    """Avisa seções novas que projetos criados em versões antigas não têm."""
+    hints = []
+    pitch = SOLO_DIR / "PITCH.md"
+    if pitch.exists():
+        pitch_text = pitch.read_text(encoding="utf-8")
+        if "## Rabbit Holes" not in pitch_text:
+            hints.append(
+                "PITCH.md sem a seção 'Rabbit Holes'. Adicione-a para o Shaper registrar riscos."
+            )
+    if SLICES_FILE.exists() and "definição de pronto" not in SLICES_FILE.read_text(encoding="utf-8").lower():
+        hints.append(
+            "SLICES.md sem 'Definição de pronto'. Adicione a linha para o `[x]` ter um critério fixo."
+        )
+    return hints
+
+# 3. No final do arquivo, chame main() para proteger execuções diretas
 if __name__ == "__main__":
-    _main()
+    main()

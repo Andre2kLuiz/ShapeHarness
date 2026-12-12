@@ -29,12 +29,14 @@ AGENTS: dict[str, Agent] = {
             "e depois preencher o arquivo @.solo/PITCH.md de forma direta e enxuta."
         ),
     ),
-    "slicer": Agent(
+        "slicer": Agent(
         name="slicer",
         template=(
             "Atue como o agente SLICER definido em @.solo/AGENTS.md.\n"
             "Leia o @.solo/PITCH.md e preencha o @.solo/SLICES.md dividindo o projeto "
-            "em 3 a 5 fatias verticais completas (de ponta a ponta). Respeite rigorosamente os No-Gos."
+            "em 3 a 5 fatias verticais completas (de ponta a ponta). "
+            "A Fatia 1 deve validar o Caminho Feliz o mais rápido possível (pode usar dados em memória). "
+            "Respeite rigorosamente os No-Gos."
         ),
     ),
     "builder": Agent(
@@ -42,10 +44,10 @@ AGENTS: dict[str, Agent] = {
         template=(
             "Atue como o agente BUILDER definido em @.solo/AGENTS.md.\n"
             "Leia @.solo/PITCH.md e @.solo/SLICES.md.\n"
-            "Implemente APENAS a Fatia {slice} de ponta a ponta. "
-            "Antes de escrever código, liste mentalmente ou no chat 3 a 5 passos curtos "
-            "para concluir a Fatia {slice} e execute um por vez. "
-            "Não crie nada fora do escopo e avise quando terminar para eu testar."
+            "Implemente APENAS a Fatia {slice} de ponta a ponta, obedecendo rigorosamente "
+            "à seção 'Stack & Regras' (arquivos curtos e zero over-engineering). "
+            "Antes de escrever código, liste 3 a 5 passos curtos para concluir a Fatia {slice} "
+            "e execute um por vez. Não crie nada fora do escopo e avise quando terminar para eu testar."
         ),
         needs_slice=True,
     ),
@@ -54,7 +56,8 @@ AGENTS: dict[str, Agent] = {
         template=(
             "Atue como o agente REVIEWER definido em @.solo/AGENTS.md.\n"
             "Leia @.solo/PITCH.md e revise o código implementado até agora. "
-            "Aponte apenas bugs críticos, falhas de validação de entrada ou desvios dos No-Gos."
+            "Aponte apenas bugs críticos, falhas de validação de entrada, desvios dos No-Gos "
+            "ou pontos que impeçam atingir o critério de Sucesso do ciclo."
         ),
     ),
 }

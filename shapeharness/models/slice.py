@@ -4,12 +4,12 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-# Linha de fatia: "- [ ] ..." ou "- [x] ..." / "- [X] ..."
-SLICE_RE = re.compile(r"^\s*- \[([ xX])\]\s*(.*)$")
-# Cabeçalho de nível 1 ("# Titulo"), não "## Subtitulo"
-HEADER_RE = re.compile(r"^#{1,2}\s")
+# Apenas nível raiz (evita capturar sub-tarefas indentadas como novas fatias)
+SLICE_RE = re.compile(r"^\s?-\s*\[([ xX])\]\s*(.*)$")
+# Cabeçalhos de nível 1 a 3
+HEADER_RE = re.compile(r"^#{1,3}\s")
 # Seção que contém as fatias
-SECTION_RE = re.compile(r"^#{1,2}\s+Fatias", re.IGNORECASE)
+SECTION_RE = re.compile(r"^#{1,3}\s+Fatias", re.IGNORECASE)
 
 
 @dataclass(frozen=True)
