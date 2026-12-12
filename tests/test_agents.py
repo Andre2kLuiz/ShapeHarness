@@ -23,6 +23,10 @@ class AgentsRegistryTest(unittest.TestCase):
         agent = AGENTS["review"].__class__(name="x", template="use {json} aqui")
         self.assertEqual(agent.render(), "use {json} aqui")
 
-
+    def test_todos_os_agentes_sugerem_proximo_passo(self):
+        for name, agent in AGENTS.items():
+            with self.subTest(agent=name):
+                slice_num = 1 if agent.needs_slice else None
+                self.assertIn("Próximo passo", agent.render(slice_num))
 if __name__ == "__main__":
     unittest.main()

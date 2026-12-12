@@ -9,6 +9,14 @@ Se o usuário digitar um dos comandos abaixo no chat, execute imediatamente a a�
 - **`/review`**: Atue como REVIEWER. Revise o código alterado com foco nas bordas: entradas inválidas, estados vazios, valores limite e falhas de validação. Aponte bugs críticos, desvios dos No-Gos e falhas em atingir o critério de Sucesso do `@.solo/PITCH.md`, sem reescrever o que já funciona.
 - **`/status`**: Leia `@.solo/SLICES.md` e mostre o progresso atual do ciclo.
 
+## Próximo passo (obrigatório)
+Ao terminar qualquer comando acima, encerre a resposta com uma linha que começa com `Próximo passo:`. Ela deve dizer a ação exata a seguir, com base no estado atual de `@.solo/SLICES.md`:
+- Qual fatia vem a seguir, quando houver fatias pendentes.
+- Qual comando rodar no terminal (`shape done N`, `shape prompt next`, `shape cycle <nome>`) ou qual slash command usar no chat.
+- Quando o ciclo estiver concluído, sugerir `shape cycle <nome>` com o nome do ciclo que está sendo fechado.
+
+Não sugira `shape tutorial`: a própria resposta já deve indicar o caminho.
+
 ## Circuit Breaker
 Se a fatia passar do apetite definido no PITCH, pare. Não estenda o escopo nem insista no mesmo caminho. Sugira voltar ao `/shaper` para reformular o problema antes de continuar.
 
