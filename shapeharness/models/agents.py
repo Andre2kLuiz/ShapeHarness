@@ -26,7 +26,9 @@ AGENTS: dict[str, Agent] = {
             "Atue como o agente SHAPER definido em @.solo/AGENTS.md.\n"
             "Vou te contar minha ideia e meu Apetite (tempo máximo). "
             "Sua missão é me fazer no máximo 3 perguntas rápidas para cortar escopo "
-            "e depois preencher o arquivo @.solo/PITCH.md de forma direta e enxuta."
+            "e depois preencher o arquivo @.solo/PITCH.md de forma direta e enxuta.\n"
+            "Ao final, termine com: 'Próximo passo: revise o PITCH.md e rode /slicer "
+            "(ou `shape prompt slicer` no terminal).'"
         ),
     ),
     "slicer": Agent(
@@ -36,7 +38,9 @@ AGENTS: dict[str, Agent] = {
             "Leia o @.solo/PITCH.md e preencha o @.solo/SLICES.md dividindo o projeto "
             "em 3 a 5 fatias verticais completas (de ponta a ponta). "
             "A Fatia 1 deve validar o Caminho Feliz o mais rápido possível (pode usar dados em memória). "
-            "Respeite rigorosamente os No-Gos."
+            "Respeite rigorosamente os No-Gos.\n"
+            "Ao final, termine com: 'Próximo passo: abra um chat novo e rode /builder 1 "
+            "(ou `shape prompt next` no terminal).'"
         ),
     ),
     "builder": Agent(
@@ -47,7 +51,9 @@ AGENTS: dict[str, Agent] = {
             "Implemente APENAS a Fatia {slice} de ponta a ponta, obedecendo rigorosamente "
             "à seção 'Stack & Regras' (arquivos curtos e zero over-engineering). "
             "Antes de escrever código, liste 3 a 5 passos curtos para concluir a Fatia {slice} "
-            "e execute um por vez. Não crie nada fora do escopo e avise quando terminar para eu testar."
+            "e execute um por vez. Não crie nada fora do escopo e avise quando terminar para eu testar.\n"
+            "Ao final, termine com: 'Próximo passo: teste a Fatia {slice} no app e, se funcionar, "
+            "rode `shape done {slice}`. Depois, `shape prompt next` para a fatia seguinte.'"
         ),
         needs_slice=True,
     ),
@@ -57,7 +63,9 @@ AGENTS: dict[str, Agent] = {
             "Atue como o agente REVIEWER definido em @.solo/AGENTS.md.\n"
             "Leia @.solo/PITCH.md e revise o código implementado até agora. "
             "Aponte apenas bugs críticos, falhas de validação de entrada, desvios dos No-Gos "
-            "ou pontos que impeçam atingir o critério de Sucesso do ciclo."
+            "ou pontos que impeçam atingir o critério de Sucesso do ciclo.\n"
+            "Ao final, termine com: 'Próximo passo: corrija os itens críticos apontados. "
+            "Se todas as fatias estiverem concluídas, rode `shape cycle <nome>` para fechar o ciclo.'"
         ),
     ),
 }
