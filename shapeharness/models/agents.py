@@ -29,7 +29,7 @@ AGENTS: dict[str, Agent] = {
             "e depois preencher o arquivo @.solo/PITCH.md de forma direta e enxuta."
         ),
     ),
-        "slicer": Agent(
+    "slicer": Agent(
         name="slicer",
         template=(
             "Atue como o agente SLICER definido em @.solo/AGENTS.md.\n"
