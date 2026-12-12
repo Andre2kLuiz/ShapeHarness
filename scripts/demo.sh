@@ -1,9 +1,7 @@
 #!/usr/bin/env bash
-# Roteiro de demonstração para gravar o GIF do README.
-# Roda num diretório temporário; não altera o repositório.
+# Roteiro de demonstração para o GIF do README. Roda em diretório temporário.
 set -e
 
-REPO="$(pwd)"
 DEMO="$(mktemp -d)"
 cd "$DEMO"
 git init -q
@@ -23,11 +21,13 @@ type_cmd() {
 
 type_cmd "shape init" "shape init"
 type_cmd "shape tutorial" "shape tutorial"
-type_cmd "cp -r examples/lista-de-tarefas/.solo ." "rm -rf .solo && cp -r \"$REPO/examples/lista-de-tarefas/.solo\" ."
+type_cmd "shape prompt shaper" "shape prompt shaper --no-copy | head -n 3"
+type_cmd "printf '%s\n' ... > .solo/PITCH.md" "printf '%s\n' '# Pitch: Lista' '- **Apetite:** 1 semana' '## Caminho Feliz' '1. Adicionar tarefa' '## No-Gos' '- Sem login' > .solo/PITCH.md"
+type_cmd "printf '%s\n' ... > .solo/SLICES.md" "printf '%s\n' '# Fatias Verticais' '- [ ] **Fatia 1:** adicionar tarefa' '- [ ] **Fatia 2:** marcar como concluída' '- [ ] **Fatia 3:** filtrar pendentes' > .solo/SLICES.md"
 type_cmd "shape status" "shape status"
-type_cmd "shape done 2" "shape done 2"
+type_cmd "shape prompt next --no-copy" "shape prompt next --no-copy | head -n 6"
+type_cmd "shape done 1" "shape done 1"
 type_cmd "shape tutorial" "shape tutorial"
-type_cmd "shape prompt next --no-copy" "shape prompt next --no-copy | head -n 8"
 
 cd /
 rm -rf "$DEMO"
