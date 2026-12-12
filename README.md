@@ -1,5 +1,7 @@
 # ShapeHarness 🎯
 
+![ShapeHarness demo](docs/demo.gif)
+
 🌎 **Language:** [English](README.md) | [Português (Brasil)](README.pt-BR.md)
 
 **A lightweight, token-efficient AI Agent Harness for solo developers, powered by Shape Up and Vertical Slicing.**
