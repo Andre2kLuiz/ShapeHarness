@@ -132,7 +132,7 @@ Só o bloco do ShapeHarness é substituído; o restante dos arquivos é preserva
 | `shape tutorial` | — | Mostra o próximo passo, pelo estado do projeto |
 | `shape cycle <nome>` | — | Arquiva o ciclo atual e reseta para V2+ (pede confirmação; `--yes` pula) |
 | `shape hooks` | — | Atualiza as regras em `.cursorrules`, `.windsurfrules`, `CLAUDE.md` e `AGENTS.md` |
-| `shape --version` | — | Mostra a versão instalada (`ShapeHarness 0.5.10`) |
+| `shape --version` | — | Mostra a versão instalada (`ShapeHarness 0.5.11`) |
 
 *(Adicione `--no-copy` em qualquer comando `shape prompt` para apenas exibir no terminal sem copiar).*
 
