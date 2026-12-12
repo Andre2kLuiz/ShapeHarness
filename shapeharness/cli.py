@@ -16,6 +16,10 @@ from shapeharness.models.slice import Slice, mark_done
 
 TEMPLATE_FILES = ["PITCH.md", "SLICES.md", "AGENTS.md"]
 
+# Trechos que só existem nos templates. Se ainda estão no PITCH ou no SLICES, o projeto não foi preenchido.
+PITCH_PLACEHOLDERS = ("[Nome do Projeto", "[1 frase", "[Ex:", "[Passo 1", "[Passo 2", "[Resultado", "[Quem vai usar")
+SLICES_PLACEHOLDERS = ("[Ex:",)
+
 IDE_RULE_FILES = [
     ".cursorrules",
     ".windsurfrules",
@@ -81,6 +85,38 @@ def _all_slices_done() -> bool:
         return False
     _, slices = loaded
     return bool(slices) and next_pending(slices) is None
+
+def _project_stage() -> str:
+    """Descobre a etapa atual do projeto e devolve a orientação para o próximo passo."""
+    if not SOLO_DIR.exists():
+        return "Rode `shape init` para começar."
+
+    pitch_file = SOLO_DIR / "PITCH.md"
+    pitch = pitch_file.read_text(encoding="utf-8") if pitch_file.exists() else ""
+    if not pitch.strip() or any(p in pitch for p in PITCH_PLACEHOLDERS):
+        return "Rode `shape prompt shaper` (ou `/shaper` no chat) para definir o Pitch."
+
+    loaded = _load_slices()
+    slices_text = SLICES_FILE.read_text(encoding="utf-8") if SLICES_FILE.exists() else ""
+    if loaded is None or not loaded[1] or any(p in slices_text for p in SLICES_PLACEHOLDERS):
+        return "Rode `shape prompt slicer` (ou `/slicer` no chat) para dividir o Pitch em fatias."
+
+    _, slices = loaded
+    if next_pending(slices) is None:
+        return "Todas as fatias estão concluídas. Rode `shape cycle <nome>` para o próximo ciclo."
+
+    return "Próximo passo: `shape prompt next` (ou `/builder` no chat) para construir a próxima fatia."
+
+
+def show_tutorial():
+    root = find_project_root()
+    if root is None:
+        print("🧭 Próximo passo:")
+        print("   Rode `shape init` para começar.")
+        return
+    set_project_root(root)
+    print("🧭 Próximo passo:")
+    print(f"   {_project_stage()}")
 
 def copy_to_clipboard(text: str) -> bool:
     system = platform.system()
@@ -365,6 +401,7 @@ def _main():
 
     subparsers.add_parser("init", help="Inicializa a pasta .solo e hooks de IDE.")
     subparsers.add_parser("help", help="Exibe o guia completo de comandos CLI e Slash Commands.")
+    subparsers.add_parser("tutorial", help="Mostra o próximo passo do fluxo, pelo estado do projeto.")
 
     prompt_parser = subparsers.add_parser("prompt", help="Gera e copia o prompt otimizado para um agente.")
     prompt_parser.add_argument(
@@ -406,6 +443,8 @@ def _main():
         start_new_cycle(args.name, args.yes)
     elif args.command == "status":
         show_status()
+    elif args.command == "tutorial":
+        show_tutorial()
     elif args.command == "hooks":
         update_hooks()
 
