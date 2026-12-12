@@ -143,7 +143,7 @@ Only the ShapeHarness block is replaced; the rest of each file is preserved.
 | `shape tutorial` | — | Shows the next step, based on the project state |
 | `shape cycle <name>` | — | Archives the cycle you are closing and resets `.solo/` (asks for confirmation; `--yes` skips it) |
 | `shape hooks` | — | Updates the rules in `.cursorrules`, `.windsurfrules`, `CLAUDE.md` and `AGENTS.md` |
-| `shape --version` | — | Shows installed version (`ShapeHarness 0.5.11`) |
+| `shape --version` | — | Shows installed version (`ShapeHarness 0.5.12`) |
 
 *(Add `--no-copy` to any `shape prompt` command to print without copying to the clipboard.)*
 
