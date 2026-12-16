@@ -144,7 +144,7 @@ Só o bloco do ShapeHarness é substituído; o restante de cada arquivo é prese
 | `shape tutorial` | — | Mostra o próximo passo, pelo estado do projeto |
 | `shape cycle <nome>` | — | Arquiva o ciclo que você está fechando e reseta o `.solo/` (pede confirmação; `--yes` pula) |
 | `shape hooks` | — | Atualiza as regras em `.cursorrules`, `.windsurfrules`, `CLAUDE.md` e `AGENTS.md` |
-| `shape --version` | — | Mostra a versão instalada (`ShapeHarness 0.5.14`) |
+| `shape --version` | — | Mostra a versão instalada (`ShapeHarness 0.5.15`) |
 
 *(Adicione `--no-copy` em qualquer comando `shape prompt` para exibir sem copiar para a área de transferência.)*
 
