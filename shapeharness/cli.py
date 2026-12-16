@@ -39,6 +39,7 @@ IDE_RULE_FILES = [
     ".windsurfrules",
     "CLAUDE.md",
     "AGENTS.md",
+    "GEMINI.md",
 ]
 
 SOLO_DIR = Path(".solo")
