@@ -8,7 +8,8 @@ Se o usuário digitar um dos comandos abaixo no chat, execute imediatamente a a�
 - **`/slicer`**: Atue como SLICER. Leia `@.solo/PITCH.md` e preencha `@.solo/SLICES.md` com 3 a 5 fatias verticais completas. Antes de fatiar, liste os elementos do fluxo (telas ou ações, dados e conexões entre eles), sem detalhar visual. Priorize validar o Caminho Feliz na Fatia 1 (pode usar dados em memória). Cada fatia precisa de critério de pronto verificável.
 - **`/builder [N]`**: Atue como BUILDER. Leia `@.solo/PITCH.md` e `@.solo/SLICES.md` e implemente APENAS a Fatia N (ou a próxima `- [ ]` se N não for informado). Se a fatia não couber no apetite, corte detalhes da fatia e registre o que ficou de fora. Nunca expanda o prazo.
 - **`/review`**: Atue como REVIEWER. Revise o código alterado com foco nas bordas: entradas inválidas, estados vazios, valores limite e falhas de validação. Aponte bugs críticos, desvios dos No-Gos e falhas em atingir o critério de Sucesso do `@.solo/PITCH.md`, sem reescrever o que já funciona.
-- **`/status`**: Leia `@.solo/SLICES.md` e mostre o progresso atual do ciclo.
+- **`/status`**: Leia `@.solo/SLICES.md` e exiba o progresso no formato Kanban em 3 blocos: **FAZENDO (WIP: 1)** (a primeira fatia `- [ ]`), **A FAZER** (as demais `- [ ]`) e **CONCLUÍDO** (as marcadas com `- [x]`).
+
 
 ## Próximo passo (obrigatório)
 Ao terminar qualquer comando acima, encerre a resposta com uma linha que começa com `Próximo passo:`. Ela deve dizer a ação exata a seguir, com base no estado atual de `@.solo/SLICES.md`:

@@ -411,13 +411,42 @@ def show_status():
         print("❌ Arquivo '.solo/SLICES.md' não encontrado.")
         return
 
-    lines, slices = loaded
-    done = sum(1 for s in slices if s.done)
-    print(f"📊 Progresso do Ciclo Atual: {done}/{len(slices)} fatias concluídas.")
-    for s in slices:
-        print(f"  {lines[s.line_index].strip()}")
+    _, slices = loaded
+    if not slices:
+        print("⚠️  Nenhuma fatia encontrada em '.solo/SLICES.md'.")
+        return
+
+    done_slices = [s for s in slices if s.done]
+    pending_slices = [s for s in slices if not s.done]
+    doing = pending_slices[0] if pending_slices else None
+    todo_slices = pending_slices[1:] if len(pending_slices) > 1 else []
+
+    print(f"📊 Kanban do Ciclo Atual ({len(done_slices)}/{len(slices)} concluídas)\n")
+
+    print("🔥 FAZENDO (WIP: 1):")
+    if doing:
+        print(f"  ▶ [{doing.number}] {doing.title}")
+    else:
+        print("  (nenhuma — todas as fatias concluídas!)")
+
+    print("\n📋 A FAZER:")
+    if todo_slices:
+        for s in todo_slices:
+            print(f"  • [{s.number}] {s.title}")
+    else:
+        print("  (vazio)")
+
+    print("\n✅ CONCLUÍDO:")
+    if done_slices:
+        for s in done_slices:
+            print(f"  ✔ [{s.number}] {s.title}")
+    else:
+        print("  (nenhuma ainda)")
+
+    print()
     for hint in _upgrade_hints():
         print(f"💡 {hint}")
+
 
 
 def show_help_guide():
