@@ -145,6 +145,36 @@ class CliFlowTest(unittest.TestCase):
         self.assertIn("concluídas", output)
         self.assertNotIn("AGENTE", output)
 
+    def test_done_mostra_proximo_passo(self):
+        self.run_cli("init")
+        output = self.run_cli("done", "1")
+        self.assertIn("Próximo passo: shape prompt next", output)
 
+    def test_done_da_ultima_fatia_sugere_cycle(self):
+        self.run_cli("init")
+        for n in (1, 2):
+            self.run_cli("done", str(n))
+        output = self.run_cli("done", "3")
+        self.assertIn("shape cycle", output)
+        self.assertNotIn("shape prompt next", output)
+
+    def test_cycle_confirmacao_explica_ciclo_e_sugere_proximo_nome(self):
+        self.run_cli("init")
+        with mock.patch("builtins.input", return_value="n"):
+            output = self.run_cli("cycle", "v2")
+        self.assertIn("fechando o ciclo 'v2'", output)
+        self.assertIn("shape cycle v3", output)
+
+    def test_cycle_alerta_ciclo_vazio_sem_yes(self):
+        self.run_cli("init")
+        with mock.patch("builtins.input", return_value="n"):
+            output = self.run_cli("cycle", "v1")
+        self.assertIn("parece vazio", output)
+        self.assertFalse((self.root / ".solo" / "archive" / "v1").exists())
+
+    def test_cycle_com_yes_arquiva_ciclo_vazio(self):
+        self.run_cli("init")
+        self.run_cli("cycle", "v1", "--yes")
+        self.assertTrue((self.root / ".solo" / "archive" / "v1").exists())
 if __name__ == "__main__":
     unittest.main()
