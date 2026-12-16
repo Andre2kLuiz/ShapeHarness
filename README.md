@@ -81,7 +81,7 @@ This creates `.solo/` (with `PITCH.md`, `SLICES.md` and `AGENTS.md`) and the IDE
 ```bash
 shape prompt shaper
 ```
-Paste the prompt into your AI chat (or type `/shaper`). The Shaper defines the product in one sentence, the appetite, the success criterion, the happy path, the **rabbit holes** and the no-gos.
+Paste the prompt into your AI chat (or type /shaper). The Shaper runs a 2-turn discovery interview (purpose, pain point and success criterion in Turn 1; appetite, rabbit holes, no-gos and tech stack in Turn 2) to prevent aimless Vibe Coding before filling PITCH.md.
 
 Once `PITCH.md` is ready, split it into 3–5 vertical slices:
 ```bash
@@ -102,6 +102,7 @@ A slice is done when it works end to end in the real flow and was tested manuall
 shape done 1
 shape status
 ```
+shape status displays your cycle as a terminal Kanban board (FAZENDO [WIP: 1], A FAZER, and CONCLUÍDO), keeping your focus locked on one slice at a time.
 
 When every slice is done, `shape prompt next` tells you the cycle is complete.
 
@@ -134,16 +135,16 @@ Only the ShapeHarness block is replaced; the rest of each file is preserved.
 | :--- | :--- | :--- |
 | `shape init` | — | Initializes `.solo/` templates and IDE rule files (at the Git root, if any) |
 | `shape help` | `/help` | Shows the full workflow and command guide |
-| `shape prompt shaper` | `/shaper` | Cuts scope and fills `PITCH.md` (appetite, rabbit holes, no-gos) |
+| `shape prompt shaper` | `/shaper` | Runs a 2-turn discovery interview, cuts scope and fills `PITCH.md` |
 | `shape prompt slicer` | `/slicer` | Breaks `PITCH.md` into vertical slices |
 | `shape prompt next` | `/builder [N]` | Builds the next pending slice (or slice N) |
 | `shape prompt review` | `/review` | Reviews edge cases, bugs and scope creep |
 | `shape done <N>` | — | Marks slice `<N>` as completed `[x]` |
-| `shape status` | `/status` | Displays current cycle progress |
+| `shape status` | `/status` | Displays current cycle progress as a Kanban board (`WIP: 1`) |
 | `shape tutorial` | — | Shows the next step, based on the project state |
 | `shape cycle <name>` | — | Archives the cycle you are closing and resets `.solo/` (asks for confirmation; `--yes` skips it) |
 | `shape hooks` | — | Updates the rules in `.cursorrules`, `.windsurfrules`, `CLAUDE.md` and `AGENTS.md` |
-| `shape --version` | — | Shows installed version (`ShapeHarness 0.5.12`) |
+| `shape --version` | — | Shows installed version (`ShapeHarness 0.5.14`) |
 
 *(Add `--no-copy` to any `shape prompt` command to print without copying to the clipboard.)*
 

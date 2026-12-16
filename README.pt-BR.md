@@ -81,7 +81,7 @@ Isso cria o `.solo/` (com `PITCH.md`, `SLICES.md` e `AGENTS.md`) e os arquivos d
 ```bash
 shape prompt shaper
 ```
-Cole o prompt no chat da IA (ou digite `/shaper`). O Shaper define o produto em uma frase, o apetite, o critério de sucesso, o caminho feliz, os **rabbit holes** e os no-gos.
+Cole o prompt no chat da IA (ou digite /shaper). O Shaper conduz uma entrevista guiada em 2 turnos (propósito, dor e critério de sucesso no Turno 1; apetite, rabbit holes, no-gos e stack no Turno 2) para evitar Vibe Coding sem direção antes de preencher o PITCH.md.
 
 Com o `PITCH.md` pronto, divida o projeto em 3 a 5 fatias verticais:
 ```bash
@@ -102,6 +102,7 @@ Uma fatia está pronta quando funciona de ponta a ponta no fluxo real e foi test
 shape done 1
 shape status
 ```
+O shape status exibe o ciclo como um quadro Kanban no terminal (FAZENDO [WIP: 1], A FAZER e CONCLUÍDO), mantendo o foco em uma fatia por vez.
 
 Quando todas as fatias estiverem concluídas, `shape prompt next` avisa que o ciclo terminou.
 
@@ -134,16 +135,16 @@ Só o bloco do ShapeHarness é substituído; o restante de cada arquivo é prese
 | :--- | :--- | :--- |
 | `shape init` | — | Inicializa templates em `.solo/` e arquivos de regras da IDE (na raiz do Git, se houver) |
 | `shape help` | `/help` | Exibe o guia completo do fluxo e comandos |
-| `shape prompt shaper` | `/shaper` | Corta escopo e preenche o `PITCH.md` (apetite, rabbit holes, no-gos) |
+| `shape prompt shaper` | `/shaper` | Conduz entrevista de descoberta em 2 turnos, corta escopo e preenche o `PITCH.md` |
 | `shape prompt slicer` | `/slicer` | Divide o `PITCH.md` em fatias verticais |
 | `shape prompt next` | `/builder [N]` | Constrói a próxima fatia pendente (ou a fatia N) |
 | `shape prompt review` | `/review` | Revisa bordas, bugs e desvios de escopo |
 | `shape done <N>` | — | Marca a fatia `<N>` como concluída `[x]` |
-| `shape status` | `/status` | Exibe o progresso do ciclo atual |
+| `shape status` | `/status` | Exibe o progresso do ciclo atual em formato Kanban (`FAZENDO [WIP: 1]`, `A FAZER`, `CONCLUÍDO`) |
 | `shape tutorial` | — | Mostra o próximo passo, pelo estado do projeto |
 | `shape cycle <nome>` | — | Arquiva o ciclo que você está fechando e reseta o `.solo/` (pede confirmação; `--yes` pula) |
 | `shape hooks` | — | Atualiza as regras em `.cursorrules`, `.windsurfrules`, `CLAUDE.md` e `AGENTS.md` |
-| `shape --version` | — | Mostra a versão instalada (`ShapeHarness 0.5.12`) |
+| `shape --version` | — | Mostra a versão instalada (`ShapeHarness 0.5.14`) |
 
 *(Adicione `--no-copy` em qualquer comando `shape prompt` para exibir sem copiar para a área de transferência.)*
 
