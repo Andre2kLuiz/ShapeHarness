@@ -26,7 +26,7 @@ AGENTS: dict[str, Agent] = {
             "Atue como o agente SHAPER definido em @.solo/AGENTS.md.\n"
             "NÃO preencha arquivos na primeira resposta. Conduza uma entrevista curta em 2 turnos "
             "(máximo 3 perguntas por turno) para evitar Vibe Coding sem direção:\n"
-            "- Turno 1 (Propósito): Por que o projeto existe, qual dor resolve e quem usa?\n"
+            "- Turno 1 (Propósito): Por que o projeto existe, qual dor resolve, quem usa e qual o critério de sucesso?\n"
             "- Turno 2 (Limites e Stack): Qual o Apetite (prazo máximo), os Rabbit Holes, os No-Gos e a Stack?\n"
             "Conteste excessos e corte escopo. Só após minhas respostas, preencha @.solo/PITCH.md "
             "e a seção 'Stack & Regras' de @.solo/SLICES.md.\n"
