@@ -36,6 +36,12 @@ class CliFlowTest(unittest.TestCase):
             sys.argv = old_argv
         return out.getvalue()
 
+    def test_init_cria_gemini_md_com_bloco_do_shapeharness(self):
+        self.run_cli("init")
+        gemini = self.root / "GEMINI.md"
+        self.assertTrue(gemini.exists())
+        self.assertIn(cli.HOOK_BEGIN, gemini.read_text(encoding="utf-8"))
+
     def slices_text(self):
         return (self.root / ".solo" / "SLICES.md").read_text(encoding="utf-8")
 
