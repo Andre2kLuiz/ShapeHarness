@@ -370,17 +370,13 @@ def start_new_cycle(cycle_name: str, assume_yes: bool = False):
         print(f"⚠️  O ciclo '{cycle_name}' já foi arquivado em '.solo/archive/{cycle_name}/'. Escolha outro nome.")
         return
     
-    if _cycle_is_blank():
-        print(f"⚠️  O ciclo atual parece vazio (PITCH.md ou SLICES.md ainda são templates).")
-        print("   Arquivar agora guardaria só templates. Preencha o Pitch e as fatias antes de fechar o ciclo.")
-
     next_name = _suggest_next_cycle(cycle_name)
 
     if not assume_yes:
         if _cycle_is_blank():
-            print("⚠️  Atenção: o ciclo atual parece vazio (PITCH.md ou SLICES.md ainda são templates).")
-            print("   Arquivar agora guardaria só templates.")
-            
+            print(f"⚠️  O ciclo atual parece vazio (PITCH.md ou SLICES.md ainda são templates).")
+            print("   Arquivar agora guardaria só templates. Preencha o Pitch e as fatias antes de fechar o ciclo.")
+                
         print(f"⚠️  Você está fechando o ciclo '{cycle_name}'.")
         print(f"   PITCH.md e SLICES.md atuais vão para '.solo/archive/{cycle_name}/' "
               "e o '.solo/' volta a ter templates novos.")
@@ -541,19 +537,6 @@ def main():
         print(f"❌ Não consegui ler um arquivo do .solo/ como UTF-8: {exc}.")
         print("   Salve o SLICES.md e o PITCH.md em UTF-8.")
         sys.exit(1)
-
-# 1. Atualize se mudar os colchetes do template PITCH.md
-PITCH_PLACEHOLDERS = (
-    "[Nome do Projeto",
-    "[Defina",
-    "[Tempo máximo",
-    "[1 frase",
-    "[Ex:",
-    "[Passo 1",
-    "[Passo 2",
-    "[Resultado",
-    "[Quem",
-)
 
 # 2. Deixe a checagem de case-insensitive em _upgrade_hints
 def _upgrade_hints() -> list[str]:

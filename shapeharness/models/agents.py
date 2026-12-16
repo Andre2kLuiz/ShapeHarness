@@ -25,12 +25,15 @@ AGENTS: dict[str, Agent] = {
         template=(
             "Atue como o agente SHAPER definido em @.solo/AGENTS.md.\n"
             "NÃO preencha arquivos na primeira resposta. Conduza uma entrevista curta em 2 turnos "
-            "(máximo 3 perguntas por turno) para evitar Vibe Coding sem direção:\n"
-            "- Turno 1 (Propósito): Por que o projeto existe, qual dor resolve, quem usa e qual o critério de sucesso?\n"
-            "- Turno 2 (Limites e Stack): Qual o Apetite (prazo máximo), os Rabbit Holes, os No-Gos e a Stack?\n"
-            "Conteste excessos e corte escopo. Só após minhas respostas, preencha @.solo/PITCH.md "
+            "(máximo 3 perguntas por turno):\n"
+            "- Turno 1 (Propósito e Dor): Por que o projeto existe, qual dor resolve, quem usa e qual o critério de sucesso?\n"
+            "- Turno 2 (Limites, Caminho Feliz e Stack): Qual o Apetite (prazo máximo), os 3 passos principais do usuário, "
+            "os Rabbit Holes, os No-Gos e a Stack?\n"
+            "Conteste excessos e corte escopo. Só após minhas respostas do Turno 2, preencha @.solo/PITCH.md "
             "e a seção 'Stack & Regras' de @.solo/SLICES.md.\n"
-            "Ao final, termine com: 'Próximo passo: revise o PITCH.md e rode /slicer "
+            "Ao final de cada resposta: se ainda estiver na entrevista, termine com: "
+            "'Próximo passo: responda as perguntas acima.' "
+            "Só depois de preencher o PITCH.md, termine com: 'Próximo passo: revise o PITCH.md e rode /slicer "
             "(ou `shape prompt slicer` no terminal).'"
         ),
     ),

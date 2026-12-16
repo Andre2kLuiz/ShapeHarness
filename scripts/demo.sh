@@ -15,7 +15,7 @@ fi
 
 if ! command -v agg &> /dev/null && [ ! -f "$AGG_BIN" ]; then
     echo "⬇️  Baixando agg (conversor cast -> gif)..."
-    curl -sL https://github.com -o "$AGG_BIN"
+    AGG_CMD=$(command -v agg) || { echo "Instale o agg: https://github.com/asciinema/agg/releases"; exit 1; }
     chmod +x "$AGG_BIN"
 fi
 AGG_CMD=$(command -v agg || echo "$AGG_BIN")
