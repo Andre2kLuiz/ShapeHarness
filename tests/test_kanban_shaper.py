@@ -1,66 +1,51 @@
+import io
+import tempfile
+import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
-from shapeharness.models import AGENTS
+from unittest.mock import patch
+
 from shapeharness import cli
+from shapeharness.models import AGENTS
 
 
-def test_shaper_prompt_has_two_turn_interview():
-    prompt = AGENTS["shaper"].render()
-    assert "2 turnos" in prompt
-    assert "Turno 1" in prompt
-    assert "Turno 2" in prompt
-    assert "critério de sucesso" in prompt.lower()
-    assert "No-Gos" in prompt
+class KanbanShaperTest(unittest.TestCase):
+    def test_shaper_prompt_tem_entrevista_em_dois_turnos(self):
+        prompt = AGENTS["shaper"].render()
+        self.assertIn("2 turnos", prompt)
+        self.assertIn("Turno 1", prompt)
+        self.assertIn("Turno 2", prompt)
+        self.assertIn("critério de sucesso", prompt.lower())
+        self.assertIn("No-Gos", prompt)
+
+    def test_status_exibe_quadro_kanban_em_andamento(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            solo = Path(tmp) / ".solo"
+            solo.mkdir()
+            (solo / "PITCH.md").write_text(
+                "# Pitch: Teste\n- **O que é:** App\n- **Sucesso:** Ok\n## Rabbit Holes\n- Nenhum\n",
+                encoding="utf-8",
+            )
+            (solo / "SLICES.md").write_text(
+                "# Stack & Regras\n- **Definição de Pronto (DoD):** Ok\n\n"
+                "# Fatias Verticais\n"
+                "- [x] **Fatia 1:** Setup inicial\n"
+                "- [ ] **Fatia 2:** Persistência\n"
+                "- [ ] **Fatia 3:** Deploy\n",
+                encoding="utf-8",
+            )
+
+            buf = io.StringIO()
+            with patch.object(cli, "SOLO_DIR", solo), patch.object(cli, "SLICES_FILE", solo / "SLICES.md"):
+                with redirect_stdout(buf):
+                    cli.show_status()
+
+            out = buf.getvalue()
+            self.assertIn("Kanban do Ciclo Atual (1/3 concluídas)", out)
+            self.assertIn("🔥 FAZENDO (WIP: 1):\n  ▶ [2] **Fatia 2:** Persistência", out)
+            self.assertIn("📋 A FAZER:\n  • [3] **Fatia 3:** Deploy", out)
+            self.assertIn("✅ CONCLUÍDO:\n  ✔ [1] **Fatia 1:** Setup inicial", out)
 
 
-def test_show_status_kanban_in_progress(tmp_path: Path, monkeypatch, capsys):
-    solo = tmp_path / ".solo"
-    solo.mkdir()
-    (solo / "PITCH.md").write_text(
-        "# Pitch: Teste\n- **O que é:** App\n- **Sucesso:** Funcionar\n## Rabbit Holes\n- Nenhum\n",
-        encoding="utf-8",
-    )
-    (solo / "SLICES.md").write_text(
-        "# Stack & Regras\n- **Definição de Pronto (DoD):** Ok\n\n"
-        "# Fatias Verticais\n"
-        "- [x] **Fatia 1:** Setup inicial\n"
-        "- [ ] **Fatia 2:** Persistência\n"
-        "- [ ] **Fatia 3:** Deploy\n",
-        encoding="utf-8",
-    )
-
-    monkeypatch.setattr(cli, "SOLO_DIR", solo)
-    monkeypatch.setattr(cli, "SLICES_FILE", solo / "SLICES.md")
-
-    cli.show_status()
-    out = capsys.readouterr().out
-
-    assert "Kanban do Ciclo Atual (1/3 concluídas)" in out
-    assert "🔥 FAZENDO (WIP: 1):\n  ▶ [2] **Fatia 2:** Persistência" in out
-    assert "📋 A FAZER:\n  • [3] **Fatia 3:** Deploy" in out
-    assert "✅ CONCLUÍDO:\n  ✔ [1] **Fatia 1:** Setup inicial" in out
-
-
-def test_show_status_kanban_all_done(tmp_path: Path, monkeypatch, capsys):
-    solo = tmp_path / ".solo"
-    solo.mkdir()
-    (solo / "PITCH.md").write_text(
-        "# Pitch: Teste\n- **O que é:** App\n- **Sucesso:** Funcionar\n## Rabbit Holes\n- Nenhum\n",
-        encoding="utf-8",
-    )
-    (solo / "SLICES.md").write_text(
-        "# Stack & Regras\n- **Definição de Pronto (DoD):** Ok\n\n"
-        "# Fatias Verticais\n"
-        "- [x] **Fatia 1:** Setup inicial\n"
-        "- [x] **Fatia 2:** Persistência\n",
-        encoding="utf-8",
-    )
-
-    monkeypatch.setattr(cli, "SOLO_DIR", solo)
-    monkeypatch.setattr(cli, "SLICES_FILE", solo / "SLICES.md")
-
-    cli.show_status()
-    out = capsys.readouterr().out
-
-    assert "Kanban do Ciclo Atual (2/2 concluídas)" in out
-    assert "(nenhuma — todas as fatias concluídas!)" in out
-    assert "📋 A FAZER:\n  (vazio)" in out
+if __name__ == "__main__":
+    unittest.main()

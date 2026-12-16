@@ -412,10 +412,6 @@ def show_status():
         return
 
     _, slices = loaded
-    if not slices:
-        print("⚠️  Nenhuma fatia encontrada em '.solo/SLICES.md'.")
-        return
-
     done_slices = [s for s in slices if s.done]
     pending_slices = [s for s in slices if not s.done]
     doing = pending_slices[0] if pending_slices else None
@@ -427,7 +423,7 @@ def show_status():
     if doing:
         print(f"  ▶ [{doing.number}] {doing.title}")
     else:
-        print("  (nenhuma — todas as fatias concluídas!)")
+        print("  (nenhuma — todas as fatias concluídas!)" if slices else "  (nenhuma)")
 
     print("\n📋 A FAZER:")
     if todo_slices:
