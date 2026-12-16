@@ -307,6 +307,16 @@ def _upgrade_hints() -> list[str]:
         )
     return hints
 
+def _next_step_after_done() -> str:
+    """Sugestão de ação depois de marcar uma fatia como concluída."""
+    loaded = _load_slices()
+    if loaded is None or not loaded[1]:
+        return "shape status"
+    _, slices = loaded
+    if next_pending(slices) is None:
+        return "shape cycle <nome-do-ciclo> (feche este ciclo e dê um nome a ele)"
+    return "shape prompt next"
+
 def mark_slice_done(slice_num: int):
     loaded = _load_slices()
     if loaded is None:
@@ -326,7 +336,25 @@ def mark_slice_done(slice_num: int):
     write_atomic(SLICES_FILE, "\n".join(mark_done(lines, target)) + "\n")
     print(f"✅ Fatia {slice_num} marcada como concluída!")
     show_status()
+    print(f"👉 Próximo passo: {_next_step_after_done()}")
 
+
+def _suggest_next_cycle(cycle_name: str) -> str:
+    """Sugere o nome do próximo ciclo: v2 -> v3; outros nomes ganham o sufixo -2."""
+    match = re.match(r"^v(\d+)$", cycle_name)
+    if match:
+        return f"v{int(match.group(1)) + 1}"
+    return f"{cycle_name}-2"
+
+def _cycle_is_blank() -> bool:
+    """True quando o PITCH ou o SLICES ainda são os templates, sem conteúdo do ciclo."""
+    pitch_file = SOLO_DIR / "PITCH.md"
+    slices_file = SOLO_DIR / "SLICES.md"
+    pitch = pitch_file.read_text(encoding="utf-8") if pitch_file.exists() else ""
+    slices_text = slices_file.read_text(encoding="utf-8") if slices_file.exists() else ""
+    pitch_blank = not pitch.strip() or any(p in pitch for p in PITCH_PLACEHOLDERS)
+    slices_blank = not slices_text.strip() or any(p in slices_text for p in SLICES_PLACEHOLDERS)
+    return pitch_blank or slices_blank
 
 def start_new_cycle(cycle_name: str, assume_yes: bool = False):
     if not SOLO_DIR.exists():
@@ -339,12 +367,24 @@ def start_new_cycle(cycle_name: str, assume_yes: bool = False):
 
     target_dir = ARCHIVE_DIR / cycle_name
     if target_dir.exists():
-        print(f"⚠️  O arquivo de ciclo '{cycle_name}' já existe em '.solo/archive/'.")
+        print(f"⚠️  O ciclo '{cycle_name}' já foi arquivado em '.solo/archive/{cycle_name}/'. Escolha outro nome.")
         return
+    
+    if _cycle_is_blank():
+        print(f"⚠️  O ciclo atual parece vazio (PITCH.md ou SLICES.md ainda são templates).")
+        print("   Arquivar agora guardaria só templates. Preencha o Pitch e as fatias antes de fechar o ciclo.")
+
+    next_name = _suggest_next_cycle(cycle_name)
 
     if not assume_yes:
-        print(f"⚠️  PITCH.md e SLICES.md serão movidos para '.solo/archive/{cycle_name}/' "
-              "e substituídos por templates novos.")
+        if _cycle_is_blank():
+            print("⚠️  Atenção: o ciclo atual parece vazio (PITCH.md ou SLICES.md ainda são templates).")
+            print("   Arquivar agora guardaria só templates.")
+            
+        print(f"⚠️  Você está fechando o ciclo '{cycle_name}'.")
+        print(f"   PITCH.md e SLICES.md atuais vão para '.solo/archive/{cycle_name}/' "
+              "e o '.solo/' volta a ter templates novos.")
+        print(f"   O próximo ciclo pode ser fechado depois com 'shape cycle {next_name}' (ou outro nome).")
         try:
             answer = input("Continuar? [s/N] ").strip().lower()
         except (EOFError, KeyboardInterrupt):
@@ -361,9 +401,9 @@ def start_new_cycle(cycle_name: str, assume_yes: bool = False):
             shutil.move(str(src), str(target_dir / fname))
         write_atomic(SOLO_DIR / fname, load_template(fname))
 
-    print(f"📦 Ciclo anterior arquivado em '.solo/archive/{cycle_name}/'!")
-    print("🚀 Novo ciclo iniciado! Rode 'shape prompt shaper' ou digite '/shaper' na IA.")
-
+    print(f"📦 Ciclo '{cycle_name}' arquivado em '.solo/archive/{cycle_name}/'.")
+    print("🚀 Novo ciclo iniciado. Próximo passo: shape prompt shaper (ou /shaper no chat).")
+    print(f"   Quando ele terminar, feche-o com 'shape cycle {next_name}' (ou outro nome).")
 
 def show_status():
     loaded = _load_slices()
