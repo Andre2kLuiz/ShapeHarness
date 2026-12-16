@@ -24,13 +24,17 @@ AGENTS: dict[str, Agent] = {
         name="shaper",
         template=(
             "Atue como o agente SHAPER definido em @.solo/AGENTS.md.\n"
-            "Vou te contar minha ideia e meu Apetite (tempo máximo). "
-            "Sua missão é me fazer no máximo 3 perguntas rápidas para cortar escopo "
-            "e depois preencher o arquivo @.solo/PITCH.md de forma direta e enxuta.\n"
+            "NÃO preencha arquivos na primeira resposta. Conduza uma entrevista curta em 2 turnos "
+            "(máximo 3 perguntas por turno) para evitar Vibe Coding sem direção:\n"
+            "- Turno 1 (Propósito): Por que o projeto existe, qual dor resolve e quem usa?\n"
+            "- Turno 2 (Limites e Stack): Qual o Apetite (prazo máximo), os Rabbit Holes, os No-Gos e a Stack?\n"
+            "Conteste excessos e corte escopo. Só após minhas respostas, preencha @.solo/PITCH.md "
+            "e a seção 'Stack & Regras' de @.solo/SLICES.md.\n"
             "Ao final, termine com: 'Próximo passo: revise o PITCH.md e rode /slicer "
             "(ou `shape prompt slicer` no terminal).'"
         ),
     ),
+
     "slicer": Agent(
         name="slicer",
         template=(
